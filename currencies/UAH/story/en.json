@@ -1,0 +1,20 @@
+{
+  "speakers": {"Vakula": "Vakula", "Solokha": "Solokha", "Fresh": "Player"},
+  "anyName": "any hryvnia",
+  "format": "₴{n}",
+  "quests": {
+    "Forge": "The Forge",
+    "Sacks": "The Sacks",
+    "Devil": "The Devil",
+    "Carols": "Carols"
+  },
+  "clients": {
+    "Vakula": {"name": "Vakula", "speaker": "Vakula"},
+    "Solokha": {"name": "Solokha", "speaker": "Solokha"}
+  },
+  "compendium": {
+    "name": "Ukrainian Hryvnia Compendium",
+    "description": "A display compendium used to place and track Ukrainian banknotes you find.\nFrom one hryvnia to two thousand: everything Vakula hauls out of the forge in sacks.\nDikanka, pinned to the wall.",
+    "title": "UKRAINIAN HRYVNIA ₴"
+  }
+}

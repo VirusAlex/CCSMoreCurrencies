@@ -1,0 +1,22 @@
+{
+  "speakers": {"Ivan": "Ivan", "Nikolai": "Nikolai", "Ivan Nikolaevich": "IvanNikolaevich", "Galya": "Galya", "Fresh": "Player"},
+  "anyName": "any ruble",
+  "format": "₽{n}",
+  "quests": {
+    "WideSoul": "A Broad Soul",
+    "ByTheBook": "By the Book",
+    "AspicAffair": "The Aspic Affair",
+    "IronyOfFate": "The Irony of Fate, or Enjoy Your Bath!"
+  },
+  "clients": {
+    "Ivan": {"name": "Ivan", "speaker": "Ivan"},
+    "Nikolai": {"name": "Nikolai", "speaker": "Nikolai"},
+    "IvanNikolaevich": {"name": "Ivan Nikolaevich", "speaker": "Ivan Nikolaevich"},
+    "Galya": {"name": "Galya The Tumbler Doll", "speaker": "Galya"}
+  },
+  "compendium": {
+    "name": "Russian Ruble Compendium",
+    "description": "A display compendium used to place and track Russian banknotes you find.\nFrom fivers to five-thousands: every bill Ivan and Nikolai haul in by the sackful.\nThe broad Russian soul, pinned to the wall.",
+    "title": "RUSSIAN RUBLE ₽"
+  }
+}

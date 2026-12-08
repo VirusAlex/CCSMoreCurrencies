@@ -1,0 +1,99 @@
+{
+  "code": "AMD",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "֏",
+  "exchange": {"from": "GBP", "factor": 385, "bills": {"5": 2000, "10": 5000, "20": 10000, "50": 20000},
+               "small": [1000, 2000, 5000, 10000, 20000], "format": "{n} ֏", "anyName": "любых армянских"},
+  "comment": "Quest data of the dram story chain \"Gorko!\", second edition (tamada Ashot and the agency's bride Lusine). Dialogue texts come from STORY.md (sections are matched by the English names in headings). Amounts are in drams; each is one perfect block of one denomination, 3200-3400 such bills arrive. The first edition (Garik and aunt Anait) was removed from the mod on 2026-11-18 (its sources: research/old-stories/AMD).",
+  "contentRoot": "/Game/Mods/NewCurrencyAMD/Story",
+  "textNamespace": "NewCurrencyAMD",
+  "startReputation": 19,
+  "doneEvent": "World.Event.AMD.Revealed",
+  "doneComment": "The world event that marks the chain done: set by the last message of this edition and by the reveal of the first one, so a save that finished the first edition gets no quests of this one (its order clients join at once).",
+  "denominations": [1000, 2000, 5000, 10000, 20000, 50000, 100000],
+  "compendium": {
+    "comment": "The pack's own copy of the game's World Banknote Compendium (BP_AllMoneyCompendium): a wall board with two frames (face and back) per denomination, sold in the market. Texts as in the game's Russian one.",
+    "name": "Компендиум армянского драма",
+    "description": "Выставочный альбом для размещения и отслеживания найденных армянских банкнот.\nОт тысячи до ста тысяч: всё, что гости дарят в конвертах на свадьбах тамады Ашота.\nСвадебные подарки, приколотые к стене.",
+    "title": "АРМЯНСКИЙ ДРАМ ֏",
+    "price": 100
+  },
+  "clients": [
+    {"id": "Ashot", "asset": "DA_Client_AMD_Ashot", "name": "Тамада Ашот", "texture": "T_AMD_Ashot", "placeholder": {"letter": "А", "colors": [[120, 40, 30], [240, 190, 90]]}, "tags": ["Client.Specific.AMD.Ashot", "Client.Type.Random"],
+     "orders": {"speaker": "Ашот", "minLevel": 19, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}},
+    {"id": "Bride", "asset": "DA_Client_AMD_Bride", "name": "Лусине", "texture": "T_AMD_Bride", "placeholder": {"letter": "Л", "colors": [[150, 140, 160], [250, 245, 235]]}, "tags": ["Client.Specific.AMD.Bride", "Client.Type.Random"],
+     "orders": {"speaker": "Лусине", "minLevel": 19, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}}
+  ],
+  "speakers": {"Ашот": "Ashot", "Лусине": "Bride", "Фреш": "Player"},
+  "quests": [
+    {
+      "id": "Toast", "asset": "DA_Quest_AMD_Toast", "name": "Тост", "client": "Ashot",
+      "tag": "Quest.Specific.Side.AMD.Toast", "difficulty": 5, "reputation": 50, "crypto": 450,
+      "value": 6000000, "rules": ["money-clean-dry", "no-trash", "no-fake"],
+      "comment": "one perfect block of AMD 2000 = 30 packs x 100 bills = 6 000 000; 3200 such bills arrive, wet with cognac and dusty",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0], "Object.Modifier.Dirty": [0.4, 0.7]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "AMD.2000"]]}]}]},
+        {"class": "BP_DeliveryBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [120, 140], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "tags": [["Random", "AMD.1000", "AMD.5000"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [3, 5]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Veil", "asset": "DA_Quest_AMD_Veil", "name": "Фата", "client": "Bride",
+      "tag": "Quest.Specific.Side.AMD.Veil", "difficulty": 6, "reputation": 70, "crypto": 650,
+      "value": 15000000, "rules": ["money-clean-dry", "not-ink-stained", "no-fake"],
+      "comment": "one perfect block of AMD 5000 = 15 000 000; 3400 such bills arrive, in lipstick (ink, Splatted) and rice",
+      "containers": [
+        {"class": "BP_VintageCase", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [17, 17], "modifiers": {"Object.Modifier.Splatted": [0.5, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "AMD.5000"]]}]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 120], "modifiers": {"Object.Modifier.Splatted": [0.5, 1.0]}, "tags": [["All", "AMD.10000"]]},
+          {"class": "BP_MoneyBill", "count": [30, 40], "tags": [["All", "AMD.5000", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [8, 12]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Splatted": [0.5, 1.0]}}}
+      ]
+    },
+    {
+      "id": "RunawayGroom", "asset": "DA_Quest_AMD_RunawayGroom", "name": "Сбежавший жених", "client": "Ashot",
+      "tag": "Quest.Specific.Side.AMD.RunawayGroom", "difficulty": 7, "reputation": 100, "crypto": 900,
+      "value": 30000000, "rules": ["money-clean-dry", "no-chemical-stained", "no-trash"],
+      "comment": "one perfect block of AMD 10000 = 30 000 000; 3300 such bills arrive, in cake cream (Goo)",
+      "containers": [
+        {"class": "BP_Suitcase", "count": 3, "generators": [
+          {"class": "BP_MoneyPack", "count": [11, 11], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "AMD.10000"]]}]}]},
+        {"class": "BP_LargeBox", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [140, 160], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "tags": [["All", "AMD.20000"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [12, 16]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}}}
+      ]
+    },
+    {
+      "id": "TrueWedding", "asset": "DA_Quest_AMD_TrueWedding", "name": "Настоящая свадьба", "client": "Bride",
+      "tag": "Quest.Specific.Side.AMD.TrueWedding", "difficulty": 9, "reputation": 140, "crypto": 1200,
+      "value": 60000000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of AMD 20000 = 60 000 000; 3400 such bills arrive, in cognac, with fakes, rice and the bride's purse",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 1, "generators": [
+          {"class": "BP_MoneyPack", "count": [18, 18], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "AMD.20000"]]}]}]},
+        {"class": "BP_LargeBox", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [8, 8], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "AMD.20000"]]}]},
+          {"class": "BP_MoneyBill", "count": [35, 45], "tags": [["All", "AMD.10000", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Other", "count": [3, 5]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [40, 60], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "tags": [["All", "AMD.50000"]]},
+          {"class": "BP_MoneyBill", "count": [20, 30], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "tags": [["All", "AMD.100000"]]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}}}
+      ]
+    }
+  ],
+  "messages": [
+    {"id": "LastToast", "asset": "DA_Dialogue_AMD_LastToast", "client": "Ashot", "section": "Last Toast", "afterQuest": "TrueWedding", "delay": [20, 40], "event": "World.Event.AMD.Revealed"}
+  ]
+}

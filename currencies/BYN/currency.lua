@@ -1,0 +1,32 @@
+-- Belarusian ruble pack for NewCurrencyCore.
+return {
+    code = 'BYN',
+    name = 'Belarusian ruble',
+    order = 60,
+    symbol = '⃅',
+    ratePerUSD = 3.2,
+    denominations = {5, 10, 20, 50, 100, 200, 500},
+    baseDenomination = 'Object.Property.Denomination.EUR.50',
+    tapeBase = 'F5EACD',
+    tapeColors = {
+        [5] = 'AD6E27',
+        [10] = '416A91',
+        [20] = 'AB493D',
+        [50] = '648148',
+        [100] = '697B7D',
+        [200] = '5D5487',
+        [500] = '904E75',
+    },
+    pileLookalike = {
+        [5] = 'EUR.50',
+        [10] = 'EUR.20',
+        [20] = 'GBP.50',
+        [50] = 'EUR.100',
+        [100] = 'USD.10',
+        [200] = 'JPY.5000',
+        [500] = 'JPY.1000',
+    },
+    allowInCurrencyMix = true,
+    xxlTagRoot = 'NewCurrencyBYN',
+    story = {enabled = true, startReputation = 21},
+}

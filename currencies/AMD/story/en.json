@@ -1,0 +1,20 @@
+{
+  "speakers": {"Ashot": "Ashot", "Lusine": "Bride", "Fresh": "Player"},
+  "anyName": "any dram",
+  "format": "{n} ֏",
+  "quests": {
+    "Toast": "The Toast",
+    "Veil": "The Veil",
+    "RunawayGroom": "The Runaway Groom",
+    "TrueWedding": "A Real Wedding"
+  },
+  "clients": {
+    "Ashot": {"name": "Ashot the Tamada", "speaker": "Ashot"},
+    "Bride": {"name": "Lusine", "speaker": "Lusine"}
+  },
+  "compendium": {
+    "name": "Armenian Dram Compendium",
+    "description": "A display album for placing and tracking the Armenian banknotes you have found.\nFrom one thousand to one hundred thousand: everything the guests give in envelopes at Ashot the Tamada's weddings.\nWedding gifts, pinned to the wall.",
+    "title": "ARMENIAN DRAM ֏"
+  }
+}

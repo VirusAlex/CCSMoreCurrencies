@@ -1,0 +1,9 @@
+# Copy to tools/local.cfg (not in git) and set the paths of this machine. KEY="value" lines only: the file is read
+# by the shell scripts (tools/env.sh) and the Python tools (tools/local_cfg.py). See tools/env.sh for each key.
+GAME="C:/Program Files (x86)/Steam/steamapps/common/Cash Cleaner Simulator/CashCleanerSimulator"
+TOOLS="C:/modding/tools"
+# USMAP="C:/modding/Mappings.usmap"
+# PYLIB="C:/modding/pylib"
+# PYTHON="python"
+# DOTNET="dotnet"
+# LAUNCHER=""

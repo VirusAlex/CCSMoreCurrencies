@@ -1,0 +1,20 @@
+{
+ "speakers": {"Zbyszek": "Zbyszek", "Jadwiga": "Jadwiga", "Fresh": "Player"},
+ "anyName": "any zloty",
+ "format": "{n} zł",
+ "quests": {
+  "BurstPipe": "Burst Pipe",
+  "Pickles": "Pickles",
+  "Workshop": "The Workshop",
+  "Pierogi": "Pierogi"
+ },
+ "clients": {
+  "Zbyszek": {"name": "Zbyszek", "speaker": "Zbyszek"},
+  "Jadwiga": {"name": "Pani Jadwiga", "speaker": "Jadwiga"}
+ },
+ "compendium": {
+  "name": "Polish Zloty Compendium",
+  "description": "A display compendium used to place and track Polish banknotes you find.\nFrom the 10 to the 500: every Polish king and prince in a single line-up.\nThe Polish crown, pinned to the wall.",
+  "title": "POLISH ZLOTY zł"
+ }
+}

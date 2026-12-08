@@ -1,0 +1,20 @@
+{
+ "speakers": {"Bolat": "Bolat", "Serik": "Serik", "Fresh": "Player"},
+ "anyName": "any tenge",
+ "format": "₸{n}",
+ "quests": {
+  "Saddlebag": "Saddlebags",
+  "LordByron": "Lord Byron",
+  "Kumys": "Kumis",
+  "Baiga": "Baiga"
+ },
+ "clients": {
+  "Bolat": {"name": "Bolat-aga", "speaker": "Bolat"},
+  "Serik": {"name": "Serik", "speaker": "Serik"}
+ },
+ "compendium": {
+  "name": "Kazakhstani Tenge Compendium",
+  "description": "A display compendium used to place and track Kazakhstani banknotes you find.\nFrom two hundred to twenty thousand: all the tenge that rides in from the steppe by the bagful.\nThe Great Steppe, pinned to the wall.",
+  "title": "KAZAKHSTANI TENGE ₸"
+ }
+}

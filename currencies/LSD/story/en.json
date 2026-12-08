@@ -1,0 +1,20 @@
+{
+ "speakers": {"Lester": "Lester", "Madrazo": "Madrazo", "Fresh": "Player"},
+ "anyName": "any Los Santos dollar",
+ "format": "\ue15d{n}",
+ "quests": {
+  "SandyTrailer": "Trailer in Sandy Shores",
+  "PatriciaPool": "Patricia's Pool",
+  "ThreeDollarTruth": "The Three-Dollar Truth",
+  "TwoPointFive": "Two and a Half Million"
+ },
+ "clients": {
+  "Lester": {"name": "Lester Crest", "speaker": "Lester"},
+  "Madrazo": {"name": "Martin Madrazo", "speaker": "Madrazo"}
+ },
+ "compendium": {
+  "name": "Los Santos Dollar Compendium",
+  "description": "A wall collection of Los Santos banknotes.\nTwo frames per denomination: one for the face, one for the back.\nIt survived Trevor's trailer, Patricia's pool, a counterfeit factory and an Oppressor.",
+  "title": "LOS SANTOS DOLLAR \ue15d"
+ }
+}

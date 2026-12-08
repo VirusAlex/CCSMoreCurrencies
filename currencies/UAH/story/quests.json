@@ -1,0 +1,99 @@
+{
+  "code": "UAH",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "₴",
+  "exchange": {"from": "GBP", "factor": 45, "bills": {"5": 200, "10": 500, "20": 1000, "50": 2000},
+               "small": [5, 10, 20, 50, 100], "format": "{n} ₴", "anyName": "любых гривен"},
+  "comment": "Quest data of the hryvnia story chain \"Night before Christmas\" (after Gogol: the Dikanka blacksmith Vakula and his mother Solokha). Dialogue texts come from STORY.md (sections are matched by the English names in headings). Amounts are in hryvnias; each is one perfect block of one denomination, 3200-3400 such bills arrive.",
+  "contentRoot": "/Game/Mods/NewCurrencyUAH/Story",
+  "textNamespace": "NewCurrencyUAH",
+  "startReputation": 20,
+  "doneEvent": "World.Event.UAH.Revealed",
+  "doneComment": "The world event that marks the chain done: set by the last message (Cherevichki).",
+  "denominations": [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000],
+  "compendium": {
+    "comment": "The pack's own copy of the game's World Banknote Compendium (BP_AllMoneyCompendium): a wall board with two frames (face and back) per denomination, sold in the market. Texts as in the game's Russian one.",
+    "name": "Компендиум украинской гривны",
+    "description": "Выставочный альбом для размещения и отслеживания найденных украинских банкнот.\nОт одной до двух тысяч гривен: всё, что Вакула носит из кузни в мешках.\nДиканька, приколотая к стене.",
+    "title": "УКРАИНСКАЯ ГРИВНА ₴",
+    "price": 100
+  },
+  "clients": [
+    {"id": "Vakula", "asset": "DA_Client_UAH_Vakula", "name": "Вакула", "texture": "T_UAH_Vakula", "placeholder": {"letter": "В", "colors": [[60, 50, 45], [235, 150, 60]]}, "tags": ["Client.Specific.UAH.Vakula", "Client.Type.Random"],
+     "orders": {"speaker": "Вакула", "minLevel": 20, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}},
+    {"id": "Solokha", "asset": "DA_Client_UAH_Solokha", "name": "Солоха", "texture": "T_UAH_Solokha", "placeholder": {"letter": "С", "colors": [[120, 30, 50], [240, 200, 110]]}, "tags": ["Client.Specific.UAH.Solokha", "Client.Type.Random"],
+     "orders": {"speaker": "Солоха", "minLevel": 20, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}}
+  ],
+  "speakers": {"Вакула": "Vakula", "Солоха": "Solokha", "Фреш": "Player"},
+  "quests": [
+    {
+      "id": "Forge", "asset": "DA_Quest_UAH_Forge", "name": "Кузня", "client": "Vakula",
+      "tag": "Quest.Specific.Side.UAH.Forge", "difficulty": 5, "reputation": 50, "crypto": 450,
+      "value": 600000, "rules": ["money-clean-dry", "no-trash", "no-fake"],
+      "comment": "one perfect block of UAH 200 = 30 packs x 100 bills = 600 000; 3200 such bills arrive, in soot and coal dust, with nails and forge scale",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "UAH.200"]]}]}]},
+        {"class": "BP_MoneyBag", "count": 1, "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [120, 140], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}, "tags": [["Random", "UAH.50", "UAH.100"]]},
+          {"class": "BP_SmallTrash_Metal", "count": [3, 5]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Sacks", "asset": "DA_Quest_UAH_Sacks", "name": "Мешки", "client": "Solokha",
+      "tag": "Quest.Specific.Side.UAH.Sacks", "difficulty": 6, "reputation": 70, "crypto": 650,
+      "value": 1500000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of UAH 500 = 1 500 000; 3400 such bills arrive, in flour and coal dust, with the deacon's fakes and potato peel",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [17, 17], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.8]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "UAH.500"]]}]}]},
+        {"class": "BP_MoneyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 120], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.8]}, "tags": [["All", "UAH.1000"]]},
+          {"class": "BP_MoneyBill", "count": [30, 40], "tags": [["All", "UAH.500", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Other", "count": [8, 12]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.8]}}}
+      ]
+    },
+    {
+      "id": "Devil", "asset": "DA_Quest_UAH_Devil", "name": "Чёрт", "client": "Vakula",
+      "tag": "Quest.Specific.Side.UAH.Devil", "difficulty": 7, "reputation": 100, "crypto": 900,
+      "value": 3000000, "rules": ["money-clean-dry", "no-chemical-stained", "no-fake"],
+      "comment": "one perfect block of UAH 1000 = 3 000 000; 3300 such bills arrive, in the devil's tar (Goo), some of them not real",
+      "containers": [
+        {"class": "BP_Barrel_L", "count": 3, "generators": [
+          {"class": "BP_MoneyPack", "count": [11, 11], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "UAH.1000"]]}]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [140, 160], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "tags": [["All", "UAH.2000"]]},
+          {"class": "BP_MoneyBill", "count": [30, 40], "tags": [["All", "UAH.1000", "Object.Property.Mark.Fake"]]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Carols", "asset": "DA_Quest_UAH_Carols", "name": "Колядки", "client": "Solokha",
+      "tag": "Quest.Specific.Side.UAH.Carols", "difficulty": 9, "reputation": 140, "crypto": 1200,
+      "value": 6000000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of UAH 2000 = 6 000 000; 3400 such bills arrive, wet with snow, with the head's fakes and the carollers' small bills",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 1, "generators": [
+          {"class": "BP_MoneyPack", "count": [18, 18], "modifiers": {"Object.Modifier.Wet": [0.6, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "UAH.2000"]]}]}]},
+        {"class": "BP_LargeBox", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [8, 8], "modifiers": {"Object.Modifier.Wet": [0.6, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "UAH.2000"]]}]},
+          {"class": "BP_MoneyBill", "count": [35, 45], "tags": [["All", "UAH.1000", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [3, 5]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [40, 60], "modifiers": {"Object.Modifier.Wet": [0.6, 1.0]}, "tags": [["All", "UAH.20"]]},
+          {"class": "BP_MoneyBill", "count": [20, 30], "modifiers": {"Object.Modifier.Wet": [0.6, 1.0]}, "tags": [["All", "UAH.50"]]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Wet": [0.6, 1.0]}}}
+      ]
+    }
+  ],
+  "messages": [
+    {"id": "Cherevichki", "asset": "DA_Dialogue_UAH_Cherevichki", "client": "Vakula", "section": "Cherevichki", "afterQuest": "Carols", "delay": [20, 40], "event": "World.Event.UAH.Revealed"}
+  ]
+}

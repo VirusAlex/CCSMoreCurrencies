@@ -1,0 +1,556 @@
+{
+  "code": "BYN",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "⃅",
+  "contentRoot": "/Game/Mods/NewCurrencyBYN/Story",
+  "textNamespace": "NewCurrencyBYN",
+  "startReputation": 21,
+  "doneEvent": "World.Event.BYN.Revealed",
+  "exchange": {
+    "from": "GBP",
+    "factor": 3.2,
+    "bills": {
+      "5": 20,
+      "10": 50,
+      "20": 100,
+      "50": 200
+    },
+    "small": [
+      5,
+      10
+    ],
+    "format": "{n} Br",
+    "anyName": "любых белорусских"
+  },
+  "denominations": [
+    5,
+    10,
+    20,
+    50,
+    100,
+    200,
+    500
+  ],
+  "compendium": {
+    "name": "Компендиум белорусского рубля",
+    "description": "Настенная коллекция белорусских банкнот с ярмарки урожая в Бобруйске.\nДве рамки на номинал: для лицевой и оборотной стороны.\nПережила дождь, клейстер, детские штампы и рейс БелАЗа.",
+    "title": "БЕЛОРУССКИЙ РУБЛЬ ⃅",
+    "price": 100
+  },
+  "clients": [
+    {
+      "id": "Vera",
+      "asset": "DA_Client_BYN_Vera",
+      "name": "Вера Гринцевич",
+      "texture": "T_BYN_Vera",
+      "placeholder": {
+        "letter": "В",
+        "colors": [
+          [
+            70,
+            97,
+            71
+          ],
+          [
+            172,
+            98,
+            93
+          ]
+        ]
+      },
+      "tags": [
+        "Client.Specific.BYN.Vera",
+        "Client.Type.Random"
+      ],
+      "orders": {
+        "speaker": "Вера",
+        "minLevel": 21,
+        "weight": 10,
+        "rewardMultiplier": 1.2,
+        "questTypes": [
+          "Quest.Type.ProvidePounds"
+        ]
+      }
+    },
+    {
+      "id": "Maksim",
+      "asset": "DA_Client_BYN_Maksim",
+      "name": "Максим Дубовик",
+      "texture": "T_BYN_Maksim",
+      "placeholder": {
+        "letter": "М",
+        "colors": [
+          [
+            52,
+            108,
+            112
+          ],
+          [
+            213,
+            153,
+            80
+          ]
+        ]
+      },
+      "tags": [
+        "Client.Specific.BYN.Maksim",
+        "Client.Type.Random"
+      ],
+      "orders": {
+        "speaker": "Максим",
+        "minLevel": 21,
+        "weight": 10,
+        "rewardMultiplier": 1.2,
+        "questTypes": [
+          "Quest.Type.ProvidePounds"
+        ]
+      }
+    }
+  ],
+  "speakers": {
+    "Вера": "Vera",
+    "Максим": "Maksim",
+    "Фреш": "Player"
+  },
+  "quests": [
+    {
+      "id": "BasementBox",
+      "asset": "DA_Quest_BYN_BasementBox",
+      "name": "Пятёрки под дождём",
+      "client": "Vera",
+      "tag": "Quest.Specific.Side.BYN.BasementBox",
+      "difficulty": 5,
+      "reputation": 50,
+      "crypto": 450,
+      "value": 15000,
+      "rules": [
+        "money-clean-dry",
+        "no-trash",
+        "no-fake"
+      ],
+      "containers": [
+        {
+          "class": "BP_LargeBox",
+          "count": 2,
+          "generators": [
+            {
+              "class": "BP_MoneyPack",
+              "count": [
+                16,
+                16
+              ],
+              "modifiers": {
+                "Object.Modifier.Wet": [
+                  1,
+                  1
+                ]
+              },
+              "inner": [
+                {
+                  "class": "BP_MoneyBill",
+                  "count": [
+                    100,
+                    100
+                  ],
+                  "tags": [
+                    [
+                      "All",
+                      "BYN.5"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "class": "BP_MoneyPack",
+              "count": [
+                3,
+                3
+              ],
+              "modifiers": {
+                "Object.Modifier.Wet": [
+                  1,
+                  1
+                ]
+              },
+              "inner": [
+                {
+                  "class": "BP_MoneyBill",
+                  "count": [
+                    100,
+                    100
+                  ],
+                  "tags": [
+                    [
+                      "All",
+                      "BYN.10"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "class": "BP_SmallTrash_Paper",
+              "count": [
+                4,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "class": "BP_DeliveryBag",
+          "count": 1,
+          "generators": [],
+          "mix": {
+            "count": [
+              2,
+              4
+            ],
+            "modifiers": {
+              "Object.Modifier.Wet": [
+                1,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "CatalogStain",
+      "asset": "DA_Quest_BYN_CatalogStain",
+      "name": "Бобр на клейстере",
+      "client": "Maksim",
+      "tag": "Quest.Specific.Side.BYN.CatalogStain",
+      "difficulty": 6,
+      "reputation": 70,
+      "crypto": 650,
+      "value": 60000,
+      "rules": [
+        "money-clean-dry",
+        "no-chemical-stained",
+        "no-trash"
+      ],
+      "containers": [
+        {
+          "class": "BP_VintageCase",
+          "count": 2,
+          "generators": [
+            {
+              "class": "BP_MoneyPack",
+              "count": [
+                17,
+                17
+              ],
+              "modifiers": {
+                "Object.Modifier.Goo": [
+                  0.5,
+                  1
+                ]
+              },
+              "inner": [
+                {
+                  "class": "BP_MoneyBill",
+                  "count": [
+                    100,
+                    100
+                  ],
+                  "tags": [
+                    [
+                      "All",
+                      "BYN.20"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "class": "BP_SmallTrash_Paper",
+              "count": [
+                5,
+                9
+              ]
+            }
+          ]
+        },
+        {
+          "class": "BP_DeliveryBag",
+          "count": 1,
+          "generators": [
+            {
+              "class": "BP_MoneyBill",
+              "count": [
+                70,
+                100
+              ],
+              "modifiers": {
+                "Object.Modifier.Goo": [
+                  0.5,
+                  1
+                ]
+              },
+              "tags": [
+                [
+                  "All",
+                  "BYN.50"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GalleryLights",
+      "asset": "DA_Quest_BYN_GalleryLights",
+      "name": "Бобры на сдачу",
+      "client": "Vera",
+      "tag": "Quest.Specific.Side.BYN.GalleryLights",
+      "difficulty": 7,
+      "reputation": 100,
+      "crypto": 900,
+      "value": 150000,
+      "rules": [
+        "money-clean-dry",
+        "not-ink-stained",
+        "no-fake"
+      ],
+      "containers": [
+        {
+          "class": "BP_LargeBox",
+          "count": 2,
+          "generators": [
+            {
+              "class": "BP_MoneyPack",
+              "count": [
+                17,
+                17
+              ],
+              "modifiers": {
+                "Object.Modifier.Splatted": [
+                  0.6,
+                  1
+                ]
+              },
+              "inner": [
+                {
+                  "class": "BP_MoneyBill",
+                  "count": [
+                    100,
+                    100
+                  ],
+                  "tags": [
+                    [
+                      "All",
+                      "BYN.50"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "class": "BP_MoneyBill",
+              "count": [
+                40,
+                60
+              ],
+              "tags": [
+                [
+                  "All",
+                  "BYN.50",
+                  "Object.Property.Mark.Fake"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "class": "BP_DeliveryBag",
+          "count": 1,
+          "generators": [
+            {
+              "class": "BP_MoneyBill",
+              "count": [
+                100,
+                120
+              ],
+              "modifiers": {
+                "Object.Modifier.Splatted": [
+                  0.6,
+                  1
+                ]
+              },
+              "tags": [
+                [
+                  "All",
+                  "BYN.100"
+                ]
+              ]
+            },
+            {
+              "class": "BP_MoneyBill",
+              "count": [
+                30,
+                50
+              ],
+              "tags": [
+                [
+                  "All",
+                  "BYN.100",
+                  "Object.Property.Mark.Fake"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OpeningNight",
+      "asset": "DA_Quest_BYN_OpeningNight",
+      "name": "Рейс на один мешок",
+      "client": "Maksim",
+      "tag": "Quest.Specific.Side.BYN.OpeningNight",
+      "difficulty": 9,
+      "reputation": 140,
+      "crypto": 1200,
+      "value": 300000,
+      "rules": [
+        "money-clean-dry",
+        "no-fake",
+        "no-trash"
+      ],
+      "containers": [
+        {
+          "class": "BP_Suitcase",
+          "count": 2,
+          "generators": [
+            {
+              "class": "BP_MoneyPack",
+              "count": [
+                17,
+                17
+              ],
+              "modifiers": {
+                "Object.Modifier.Wet": [
+                  1,
+                  1
+                ]
+              },
+              "inner": [
+                {
+                  "class": "BP_MoneyBill",
+                  "count": [
+                    100,
+                    100
+                  ],
+                  "tags": [
+                    [
+                      "All",
+                      "BYN.100"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "class": "BP_TravelBagBig",
+          "count": 1,
+          "generators": [
+            {
+              "class": "BP_MoneyPack",
+              "count": [
+                2,
+                2
+              ],
+              "modifiers": {
+                "Object.Modifier.Dirty": [
+                  0.4,
+                  0.7
+                ]
+              },
+              "inner": [
+                {
+                  "class": "BP_MoneyBill",
+                  "count": [
+                    100,
+                    100
+                  ],
+                  "tags": [
+                    [
+                      "All",
+                      "BYN.200"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "class": "BP_SmallTrash_Paper",
+              "count": [
+                12,
+                16
+              ]
+            }
+          ]
+        },
+        {
+          "class": "BP_DeliveryBag",
+          "count": 1,
+          "generators": [
+            {
+              "class": "BP_MoneyBill",
+              "count": [
+                100,
+                100
+              ],
+              "tags": [
+                [
+                  "All",
+                  "BYN.500"
+                ]
+              ]
+            },
+            {
+              "class": "BP_MoneyBill",
+              "count": [
+                15,
+                25
+              ],
+              "tags": [
+                [
+                  "All",
+                  "BYN.500",
+                  "Object.Property.Mark.Fake"
+                ]
+              ]
+            }
+          ],
+          "mix": {
+            "count": [
+              2,
+              4
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "AfterOpening",
+      "asset": "DA_Dialogue_BYN_AfterOpening",
+      "client": "Vera",
+      "section": "After Opening",
+      "afterQuest": "OpeningNight",
+      "delay": [
+        20,
+        40
+      ],
+      "event": "World.Event.BYN.Revealed"
+    }
+  ]
+}

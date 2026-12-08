@@ -1,0 +1,20 @@
+{
+ "speakers": {"Vera": "Vera", "Maksim": "Maksim", "Fresh": "Player"},
+ "anyName": "any Belarusian ruble",
+ "format": "{n} Br",
+ "quests": {
+  "BasementBox": "Notes in the Rain",
+  "CatalogStain": "Beaver on Paste",
+  "GalleryLights": "Beavers for Change",
+  "OpeningNight": "The One-Sack Run"
+ },
+ "clients": {
+  "Vera": {"name": "Vera Grintsevich", "speaker": "Vera"},
+  "Maksim": {"name": "Maksim Dubovik", "speaker": "Maksim"}
+ },
+ "compendium": {
+  "name": "Belarusian Ruble Compendium",
+  "description": "A wall collection of Belarusian banknotes from the harvest fair in Bobruisk.\nTwo frames per denomination: one for the face, one for the back.\nIt survived rain, paste, children's stamps and the BelAZ run.",
+  "title": "BELARUSIAN RUBLE ⃅"
+ }
+}

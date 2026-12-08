@@ -1,0 +1,35 @@
+# The game's and the engine's font files that get the currency signs (tools/font_signs.py), relative to the game folder
+# and to core/pak/NewCurrencyCore_P. The fonts themselves come from the game: CashCleanerSimulator-Windows.pak.
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Bold.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-BoldItalic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Italic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Light.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-LightItalic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Medium.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-MediumItalic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Regular.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Orbitron/FF_Orbitron_Bold.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Orbitron/FF_Orbitron_Medium.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Orbitron/FF_Orbitron_Regular.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Bold.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-ExtraLight.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Light.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Medium.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Regular.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Bold.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Light.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Medium.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Regular.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Bold.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-BoldItalic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Italic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Medium.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-MediumItalic.ufont
+CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Regular.ufont
+Engine/Content/EngineFonts/Faces/DroidSansFallback.ufont
+Engine/Content/EngineFonts/Faces/DroidSansMono.ufont
+Engine/Content/EngineFonts/Faces/RobotoBold.ufont
+Engine/Content/EngineFonts/Faces/RobotoBoldItalic.ufont
+Engine/Content/EngineFonts/Faces/RobotoItalic.ufont
+Engine/Content/EngineFonts/Faces/RobotoLight.ufont
+Engine/Content/EngineFonts/Faces/RobotoRegular.ufont

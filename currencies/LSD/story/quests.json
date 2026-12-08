@@ -1,0 +1,136 @@
+{
+  "code": "LSD",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "\ue15d",
+  "contentRoot": "/Game/Mods/NewCurrencyLSD/Story",
+  "textNamespace": "NewCurrencyLSD",
+  "startReputation": 22,
+  "doneEvent": "World.Event.LSD.Revealed",
+  "exchange": {
+    "from": "GBP",
+    "factor": 1,
+    "bills": {"5": 1, "10": 2, "20": 3, "50": 5},
+    "small": [1, 2, 3],
+    "format": "\ue15d{n}",
+    "anyName": "любых лос-сантосских"
+  },
+  "denominations": [1, 2, 3, 5],
+  "compendium": {
+    "name": "Компендиум лос-сантосского доллара",
+    "description": "Настенная коллекция лос-сантосских банкнот.\nДве рамки на номинал: для лицевой и оборотной стороны.\nПережила трейлер Тревора, бассейн Патриции, фабрику фальшивок и Oppressor.",
+    "title": "ЛОС-САНТОССКИЙ ДОЛЛАР \ue15d",
+    "price": 100
+  },
+  "clients": [
+    {
+      "id": "Lester",
+      "asset": "DA_Client_LSD_Lester",
+      "name": "Лестер Крест",
+      "texture": "T_LSD_Lester",
+      "placeholder": {"letter": "Л", "colors": [[46, 65, 117], [30, 71, 63]]},
+      "tags": ["Client.Specific.LSD.Lester", "Client.Type.Random"],
+      "orders": {"speaker": "Лестер", "minLevel": 22, "weight": 10, "rewardMultiplier": 1.2,
+                 "questTypes": ["Quest.Type.ProvidePounds"]}
+    },
+    {
+      "id": "Madrazo",
+      "asset": "DA_Client_LSD_Madrazo",
+      "name": "Мартин Мадрасо",
+      "texture": "T_LSD_Madrazo",
+      "placeholder": {"letter": "М", "colors": [[111, 43, 64], [122, 90, 46]]},
+      "tags": ["Client.Specific.LSD.Madrazo", "Client.Type.Random"],
+      "orders": {"speaker": "Мадрасо", "minLevel": 22, "weight": 10, "rewardMultiplier": 1.2,
+                 "questTypes": ["Quest.Type.ProvidePounds"]}
+    }
+  ],
+  "speakers": {"Лестер": "Lester", "Мадрасо": "Madrazo", "Фреш": "Player"},
+  "quests": [
+    {
+      "id": "SandyTrailer",
+      "asset": "DA_Quest_LSD_SandyTrailer",
+      "name": "Трейлер в Сэнди-Шорс",
+      "client": "Lester",
+      "tag": "Quest.Specific.Side.LSD.SandyTrailer",
+      "difficulty": 5, "reputation": 50, "crypto": 450, "value": 3000,
+      "rules": ["money-clean-dry", "no-trash", "no-fake"],
+      "containers": [
+        {"class": "BP_Barrel_L", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Dirty": [0.5, 1]},
+           "inner": [{"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "LSD.1"]]}]},
+          {"class": "BP_SmallTrash_Metal", "count": [3, 5]},
+          {"class": "BP_SmallTrash_Other", "count": [2, 4]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 140], "modifiers": {"Object.Modifier.Dirty": [0.5, 1]},
+           "tags": [["All", "LSD.2"]]},
+          {"class": "BP_SmallTrash_Metal", "count": [2, 4]}]}
+      ]
+    },
+    {
+      "id": "PatriciaPool",
+      "asset": "DA_Quest_LSD_PatriciaPool",
+      "name": "Бассейн Патриции",
+      "client": "Madrazo",
+      "tag": "Quest.Specific.Side.LSD.PatriciaPool",
+      "difficulty": 6, "reputation": 70, "crypto": 650, "value": 6000,
+      "rules": ["money-clean-dry", "no-chemical-stained", "no-trash"],
+      "containers": [
+        {"class": "BP_Suitcase", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16],
+           "modifiers": {"Object.Modifier.Wet": [1, 1], "Object.Modifier.Goo": [0.4, 0.8]},
+           "inner": [{"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "LSD.2"]]}]},
+          {"class": "BP_SmallTrash_Other", "count": [3, 5]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [90, 120],
+           "modifiers": {"Object.Modifier.Wet": [1, 1], "Object.Modifier.Goo": [0.4, 0.8]},
+           "tags": [["All", "LSD.3"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [2, 4]}]}
+      ]
+    },
+    {
+      "id": "ThreeDollarTruth",
+      "asset": "DA_Quest_LSD_ThreeDollarTruth",
+      "name": "Трёхдолларовая правда",
+      "client": "Lester",
+      "tag": "Quest.Specific.Side.LSD.ThreeDollarTruth",
+      "difficulty": 7, "reputation": 100, "crypto": 900, "value": 9000,
+      "rules": ["money-clean-dry", "not-ink-stained", "no-fake"],
+      "containers": [
+        {"class": "BP_LargeBox", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Splatted": [0.6, 1]},
+           "inner": [{"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "LSD.3"]]}]},
+          {"class": "BP_MoneyBill", "count": [40, 60], "tags": [["All", "LSD.3", "Object.Property.Mark.Fake"]]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 120], "modifiers": {"Object.Modifier.Splatted": [0.6, 1]},
+           "tags": [["All", "LSD.5"]]},
+          {"class": "BP_MoneyBill", "count": [30, 50], "tags": [["All", "LSD.5", "Object.Property.Mark.Fake"]]}]}
+      ]
+    },
+    {
+      "id": "TwoPointFive",
+      "asset": "DA_Quest_LSD_TwoPointFive",
+      "name": "Два с половиной миллиона",
+      "client": "Madrazo",
+      "tag": "Quest.Specific.Side.LSD.TwoPointFive",
+      "difficulty": 9, "reputation": 140, "crypto": 1200, "value": 15000,
+      "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "containers": [
+        {"class": "BP_Suitcase", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [17, 17], "modifiers": {"Object.Modifier.Wet": [1, 1]},
+           "inner": [{"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "LSD.5"]]}]}]},
+        {"class": "BP_TravelBagBig", "count": 1, "generators": [
+          {"class": "BP_MoneyPack", "count": [2, 2], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]},
+           "inner": [{"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "LSD.3"]]}]},
+          {"class": "BP_SmallTrash_Metal", "count": [6, 9]},
+          {"class": "BP_SmallTrash_Paper", "count": [6, 9]}]},
+        {"class": "BP_Pinyata", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "LSD.5"]]},
+          {"class": "BP_MoneyBill", "count": [15, 25], "tags": [["All", "LSD.5", "Object.Property.Mark.Fake"]]}],
+         "mix": {"count": [2, 4]}}
+      ]
+    }
+  ],
+  "messages": [
+    {"id": "AfterTheDebt", "asset": "DA_Dialogue_LSD_AfterTheDebt", "client": "Lester", "section": "After The Debt",
+     "afterQuest": "TwoPointFive", "delay": [20, 40], "event": "World.Event.LSD.Revealed"}
+  ]
+}

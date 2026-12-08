@@ -1,0 +1,99 @@
+{
+  "code": "RUB",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "₽",
+  "exchange": {"from": "GBP", "factor": 100, "bills": {"5": 500, "10": 1000, "20": 2000, "50": 5000},
+               "small": [5, 10, 50, 100, 200], "format": "₽{n}", "anyName": "любых рублёвых"},
+  "comment": "Quest data of the story chain. Dialogue texts come from STORY.md (sections are matched by the English names in headings). Amounts are in rubles; the money that arrives is about 1.3-1.4x the amount to deliver, as in the game's own story quests.",
+  "contentRoot": "/Game/Mods/NewCurrencyRUB/Story",
+  "textNamespace": "NewCurrencyRUB",
+  "startReputation": 18,
+  "denominations": [5, 10, 50, 100, 200, 500, 1000, 2000, 5000],
+  "compendium": {
+    "comment": "The pack's own copy of the game's World Banknote Compendium (BP_AllMoneyCompendium): a wall board with two frames (face and back) per denomination, sold in the market. Texts as in the game's Russian one.",
+    "name": "Компендиум российского рубля",
+    "description": "Выставочный альбом для размещения и отслеживания найденных российских банкнот.\nОт пятёрки до пятитысячной: все купюры, что Иван с Николаем привозят мешками.\nШирокая русская душа, приколотая к стене.",
+    "title": "РОССИЙСКИЙ РУБЛЬ ₽",
+    "price": 100
+  },
+  "clients": [
+    {"id": "Ivan", "asset": "DA_Client_RUB_Ivan", "name": "Иван", "texture": "T_RUB_Ivan", "placeholder": {"letter": "И", "colors": [[178, 58, 38], [245, 170, 60]]}, "tags": ["Client.Specific.RUB.Ivan", "Client.Type.Random"],
+     "orders": {"speaker": "Иван", "minLevel": 18, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}},
+    {"id": "Nikolai", "asset": "DA_Client_RUB_Nikolai", "name": "Николай", "texture": "T_RUB_Nikolai", "placeholder": {"letter": "Н", "colors": [[32, 58, 96], [110, 160, 200]]}, "tags": ["Client.Specific.RUB.Nikolai", "Client.Type.Random"],
+     "orders": {"speaker": "Николай", "minLevel": 18, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}},
+    {"id": "IvanNikolaevich", "asset": "DA_Client_RUB_IvanNikolaevich", "name": "Иван Николаевич", "texture": "T_RUB_IvanNikolaevich", "halves": ["Ivan", "Nikolai"], "tags": ["Client.Specific.RUB.IvanNikolaevich", "Client.Type.Story"]},
+    {"id": "Galya", "path": "/Game/Core/Clients/DA_Client_GalyaTheTumblerDoll.DA_Client_GalyaTheTumblerDoll"}
+  ],
+  "speakers": {"Иван": "Ivan", "Николай": "Nikolai", "Иван Николаевич": "IvanNikolaevich", "Галя": "Galya", "Фреш": "Player"},
+  "quests": [
+    {
+      "id": "WideSoul", "asset": "DA_Quest_RUB_WideSoul", "name": "Широкая душа", "client": "Ivan",
+      "tag": "Quest.Specific.Side.RUB.WideSoul", "difficulty": 5, "reputation": 50, "crypto": 450,
+      "value": 1500000, "rules": ["money-clean-dry", "no-trash", "no-fake"],
+      "comment": "one perfect block of RUB 500 = 30 packs x 100 bills = 1 500 000; 3200 such bills arrive",
+      "containers": [
+        {"class": "BP_BearBag", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "RUB.500"]]}]}]},
+        {"class": "BP_WoodenCrate", "count": 2, "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [120, 140], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}, "tags": [["Random", "RUB.1000", "RUB.2000"]]},
+          {"class": "BP_SmallTrash_Other", "count": [3, 5]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}}}
+      ]
+    },
+    {
+      "id": "ByTheBook", "asset": "DA_Quest_RUB_ByTheBook", "name": "По ГОСТу", "client": "Nikolai",
+      "tag": "Quest.Specific.Side.RUB.ByTheBook", "difficulty": 6, "reputation": 70, "crypto": 650,
+      "value": 3000000, "rules": ["money-clean-dry", "no-fake", "not-ink-stained"],
+      "comment": "one perfect block of RUB 1000 = 3 000 000; 3400 such bills arrive",
+      "containers": [
+        {"class": "BP_VintageCase", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [17, 17], "modifiers": {"Object.Modifier.Splatted": [0.4, 0.9]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "RUB.1000"]]}]}]},
+        {"class": "BP_AluminiumCase", "count": 2, "generators": [
+          {"class": "BP_MoneyBill", "count": [110, 130], "modifiers": {"Object.Modifier.Splatted": [0.4, 0.9]}, "tags": [["All", "RUB.5000"]]},
+          {"class": "BP_MoneyBill", "count": [35, 45], "tags": [["All", "RUB.5000", "Object.Property.Mark.Fake"]]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Splatted": [0.4, 0.9]}}}
+      ]
+    },
+    {
+      "id": "AspicAffair", "asset": "DA_Quest_RUB_AspicAffair", "name": "Холодец", "client": "Ivan",
+      "tag": "Quest.Specific.Side.RUB.AspicAffair", "difficulty": 7, "reputation": 100, "crypto": 900,
+      "value": 6000000, "rules": ["money-clean-dry", "no-chemical-stained", "no-fake"],
+      "comment": "one perfect block of RUB 2000 = 6 000 000; 3300 such bills arrive",
+      "containers": [
+        {"class": "BP_Suitcase", "count": 3, "generators": [
+          {"class": "BP_MoneyPack", "count": [11, 11], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "RUB.2000"]]}]}]},
+        {"class": "BP_BearBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [280, 320], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "tags": [["All", "RUB.5000"]]}]},
+        {"class": "BP_Pinyata", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [190, 210], "tags": [["All", "RUB.100"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [15, 20]}],
+         "mix": {"count": [4, 6]}}
+      ]
+    },
+    {
+      "id": "IronyOfFate", "asset": "DA_Quest_RUB_IronyOfFate", "name": "Ирония судьбы, или С лёгким паром!", "client": "Nikolai",
+      "tag": "Quest.Specific.Side.RUB.IronyOfFate", "difficulty": 9, "reputation": 140, "crypto": 1200,
+      "value": 15000000, "rules": ["money-clean-dry", "no-fake", "not-ink-stained"],
+      "comment": "one perfect block of RUB 5000 = 15 000 000; 3400 such bills arrive",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 1, "generators": [
+          {"class": "BP_MoneyPack", "count": [18, 18], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0], "Object.Modifier.Dirty": [0.5, 0.8]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "RUB.5000"]]}]}]},
+        {"class": "BP_BankBag", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [8, 8], "modifiers": {"Object.Modifier.Splatted": [0.4, 0.9]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "RUB.5000"]]}]},
+          {"class": "BP_MoneyBill", "count": [35, 45], "tags": [["All", "RUB.2000", "Object.Property.Mark.Fake"]]}]},
+        {"class": "BP_Mattress", "count": 1, "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [380, 420], "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "tags": [["Random", "RUB.1000", "RUB.2000"]]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}}}
+      ]
+    }
+  ],
+  "messages": [
+    {"id": "Reveal", "asset": "DA_Dialogue_RUB_Reveal", "client": "IvanNikolaevich", "section": "Irony of Fate", "part": "Развязка", "afterQuest": "IronyOfFate", "delay": [20, 40], "event": "World.Event.RUB.Revealed"},
+    {"id": "CallMother", "asset": "DA_Dialogue_RUB_CallMother", "client": "Galya", "section": "Call Your Mother", "afterEvent": "World.Event.RUB.Revealed", "delay": [150, 210], "event": "World.Event.RUB.CallMother"}
+  ]
+}

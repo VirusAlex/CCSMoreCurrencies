@@ -1,0 +1,78 @@
+{
+ "build": "exe 0275532f-089e5000-084a56c4 content 2429685-2313457520-49228540-635-2350256",
+ "recorded": "20261124-161025",
+ "parts": {
+  "NewCurrencyCore_PerfPackInit_P": {
+   "CashCleanerSimulator/Content/Core/Objects/BP_MoneyPack.uasset": "3aaa893ede9cbbf0ecc72cc77e3ab07290b2f4a393df956abf8cebc46689ea55",
+   "CashCleanerSimulator/Content/Core/Objects/BP_MoneyPack.uexp": "0b8ffe2333532dccf3d30daaf9dcc8591815ac75ba44b28dfc89a20e7c089587",
+   "CashCleanerSimulator/Content/Core/Objects/BP_MoneyStack.uasset": "a3a8c53c18aac90e43b2fcf3e662aaaf9f3a0b847cd9ae4c0da1ee2a553e269a",
+   "CashCleanerSimulator/Content/Core/Objects/BP_MoneyStack.uexp": "b59c0c83fc6d1b7a25139428b0e1af2ea3b7eb4a16581a3db7545d8781ebf2b1"
+  },
+  "NewCurrencyCore_PerfOrders_P": {
+   "CashCleanerSimulator/Content/Core/Quests/Generation/BP_QuestGenerator.uasset": "ed2289fce53823ee80e47567c930a3da1de96b723f9f36878663523b912db77b",
+   "CashCleanerSimulator/Content/Core/Quests/Generation/BP_QuestGenerator.uexp": "c74178d7573747c53d86bc6406e1b38b84b9818b736df131e010aaaab9e86a5a"
+  },
+  "NewCurrencyCore_PerfCoinRoll_P": {
+   "CashCleanerSimulator/Content/Core/Objects/BP_MoneyCoinRoll.uasset": "4459f0a17df9269df16150e6d5bf60886c9f8b26ca7137172ef496978b3f2d48",
+   "CashCleanerSimulator/Content/Core/Objects/BP_MoneyCoinRoll.uexp": "82fb4a0be77d17512fdd4234f1db778b322b4eb2c7f3126d2d165d02c1c6d83c"
+  },
+  "NewCurrencyCore_Denoms_P": {
+   "CashCleanerSimulator/Content/Core/Objects/System/FL_InteractiveObject.uasset": "31ec9b6e2a64d65b4b1b1bba9217ce7c68aae76cf6dd93dc525d10e9d72ac630",
+   "CashCleanerSimulator/Content/Core/Objects/System/FL_InteractiveObject.uexp": "daca3dc3c0376387e979309119ced7c267d09dd570db59cc6a7dfb3bfb5c9dec"
+  },
+  "NewCurrencyCore_Materials_P": {
+   "CashCleanerSimulator/Content/Art/Money/Euro/T_moneyEURO50.uasset": "7ad899b9bbbc99776359b220ba6dbe8e2ea8d88d4584489afb21bad9a6e9e0ef",
+   "CashCleanerSimulator/Content/Art/Money/Euro/T_moneyEURO50.ubulk": "e11ca9eddecda103c5e32785340c9118f030a297768755f8ed02fe4c4bd0341d",
+   "CashCleanerSimulator/Content/Art/Money/Euro/T_moneyEURO50.uexp": "f6d34e95fce6c02294e6b26e6cb22875003801f6c24c8b1458bbaef882b34fa2",
+   "CashCleanerSimulator/Content/Art/Money/MI_MoneyBill_EUR50.uasset": "e9d32e0055a268b322a0a68d604d7d003e48056891e6d564271094c02b7760ef",
+   "CashCleanerSimulator/Content/Art/Money/MI_MoneyBill_EUR50.uexp": "e1e81c619ae7226aee933688e89df6b831cea9c821a28e1c70162e8cb7784f9c",
+   "CashCleanerSimulator/Content/Art/Money/MI_MoneyPack_EUR50.uasset": "55bac14792ce4cb377eabaeabe175f853f59d7d45fadfc94369e2050be32a856",
+   "CashCleanerSimulator/Content/Art/Money/MI_MoneyPack_EUR50.uexp": "961ed7747ad760f6f794812015b36cb3ab6dc84fbfdf07a1bae0ba5d054fb22f",
+   "CashCleanerSimulator/Content/Core/Objects/System/FL_Visual.uasset": "ddf4de45224a0789a4b405ff3515554a20dd4693bebc86db7fbd457a7ccb0ac2",
+   "CashCleanerSimulator/Content/Core/Objects/System/FL_Visual.uexp": "3f5bd2d53780a4927af3d3d62fd74eff123f8e39cfc2da5533ffc657c2a82a25"
+  },
+  "NewCurrencyCore_Niagara_P": {
+   "CashCleanerSimulator/Content/Art/FX/NS_MoneyPile.uasset": "65150d4ddd308e598ff4010a67f41ea3c178629891c3b194abba2f8ba14ee600",
+   "CashCleanerSimulator/Content/Art/FX/NS_MoneyPile.uexp": "39e451249d4d2243e85ff10017dd234a8b2580959bae9efd194ed37b0dd6a4d1",
+   "CashCleanerSimulator/Content/Art/FX/NS_MoneyPacksPile.uasset": "57ac4258a5c57bdbe76f3d79d08299a00865681cba4f1049d293a63e0c7cd1b6",
+   "CashCleanerSimulator/Content/Art/FX/NS_MoneyPacksPile.uexp": "b81ce5b476b9c8f87fc0430e2b97bafa2ac8fbefc5432a7e120f54cf31240ce9",
+   "CashCleanerSimulator/Content/Art/FX/NS_MoneyDryer.uasset": "915be3a8dfbff01688a6761bb2dcfb4cdd0a77c56e673e33cefb8216a4e57359",
+   "CashCleanerSimulator/Content/Art/FX/NS_MoneyDryer.uexp": "3c5407e5517d7154b4571e05ebd2aeb0c952691bf426d20446634427c07f63f3"
+  },
+  "NewCurrencyCore_P": {
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Bold.ufont": "bc73c45e5810a0971ebeaef4eb6c35dec84607dbe02da6757f9f43d958b6da5f",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-BoldItalic.ufont": "b6219df45cbee6f876e6b28f668348e1807b1fb9ad118ea7d687041f0d332384",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Italic.ufont": "5eabd67fe3d8b5b5eee64504ea9e4a5ef7665b643577ef117f3c32fda67cd29f",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Light.ufont": "46ead38978e28f32ad7dc10d467efe8d8b5786ff98020c3718a296f88ef7f1cc",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-LightItalic.ufont": "4eac502c10daf6608e53e7db86d79769890373ebbd5472a57bbcb75789bc5110",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Medium.ufont": "2ab15629424ace86d429dbc0e5a7beb30d2af3db998a2b03a71601ee6965c334",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-MediumItalic.ufont": "bf436f4c34d2c921d0f2d4997e7854050a60feaa89bbacc604ae896ad254ca8b",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/OpenSans/FF_OpenSans-Regular.ufont": "6530480277da62efde047eb26e78a7e532d1cfaeec91603e68d63876b9669f0d",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Orbitron/FF_Orbitron_Bold.ufont": "7530194bdd9dc0484c9ee2d912150839e065809edc73d9c9cf12234712611d22",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Orbitron/FF_Orbitron_Medium.ufont": "dffdeea679a57ca6ee8c01917da250a8845b99b65e5785a5cee7078ea6846bc8",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Orbitron/FF_Orbitron_Regular.ufont": "e90e73f2e9a383510d6221a91872176a633ef7b22d19acfb6ea6008a051ffc25",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Bold.ufont": "4bfda62e936406c0d37bc150473ae3d50afec25a0611330982801c48a762d65c",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-ExtraLight.ufont": "8a8c21989b0ca40ab07bd64362ab04348785441ddfee4d9950f5165dc96348c2",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Light.ufont": "01ad7bcee498d5f6a611e0cb4914f465040766655d5ea7c7d32fbbe728c97eca",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Medium.ufont": "b9aaab8e6e4e4654c2007b68a39c88cd5263d97a9f2e8c2debadaa5e76d71ede",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Oswald/FF_Oswald-Regular.ufont": "b0d91d4dbd9d321649f84c7ac3ffbaddc2cbd62a408040db2c3225eb410df4f1",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Bold.ufont": "0e2754864bf70da4f279189b713026551927c0c10258ff6dd431ff71fd6c8dd0",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Light.ufont": "9ee65da3e003d283571920f845141c3f3615f34c685357a13f8982a0b5754fea",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Medium.ufont": "88a3937dc5d0d96d6b1a313b82802b78541bfdb5c004a208dfeab56192938538",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/Rajdhani/FF_Rajdhani-Regular.ufont": "f0ba67d6ef91bcff8b0e43a051f7483dd83ebfcade19880cd15df29890234d2e",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Bold.ufont": "3f4e0cd7747df32a34748a66c1274d76712cab429c75e75f5f0167319b97fccb",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-BoldItalic.ufont": "c06fe92ae6e3eae20c1d40a312160ba8c1fc6c1fc39a136a837836e40563ce33",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Italic.ufont": "d357b7530d41b1562745a9fad9239565b83e1f1d81164a27c225e936450ad39f",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Medium.ufont": "f1c247bde0eed1e58e3b9eee89b2188dc5dfa44b8c2716044556662dd70cb7b1",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-MediumItalic.ufont": "d28a27e622729e0968ba48a6799e7e0b89394822aceb4d4c7ccbbd7cadce7410",
+   "CashCleanerSimulator/Content/Art/UI/Fonts/RobotoMono/FF_RobotoMono-Regular.ufont": "8d9a1fa4dfe5a5deea780f6513996141425ef782d7cc5665d4d459146fd3a71c",
+   "Engine/Content/EngineFonts/Faces/DroidSansFallback.ufont": "05d71b179ef97b82cf1bb91cef290c600a510f77f39b4964359e3ef88378c79d",
+   "Engine/Content/EngineFonts/Faces/DroidSansMono.ufont": "793a63429da92cb9be35ca3fca080a66b3c74915fc24b778dcc35d78f465e403",
+   "Engine/Content/EngineFonts/Faces/RobotoBold.ufont": "24571503140760240924dcd1238f77e7cd0454c0d8b0793990cefa2fad71471f",
+   "Engine/Content/EngineFonts/Faces/RobotoBoldItalic.ufont": "165a6d02fd8973703787feeef5319b7fd8cb3f665a3c1e702ef0ca49701547c9",
+   "Engine/Content/EngineFonts/Faces/RobotoItalic.ufont": "470123c6fb5d6c0005431c0f5390742497c55087361a7636b7e82eb35635ded7",
+   "Engine/Content/EngineFonts/Faces/RobotoLight.ufont": "a6d343d425bc38db90152fa06058b1c7391eca9264f334ef65c1ce175085c6f6",
+   "Engine/Content/EngineFonts/Faces/RobotoRegular.ufont": "16466ef65064e6f3885a6d2806b8949ac1ac38b524dd0cf8fc96565eb4cc28e8"
+  }
+ }
+}

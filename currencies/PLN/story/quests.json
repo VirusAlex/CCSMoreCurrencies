@@ -1,0 +1,97 @@
+{
+  "code": "PLN",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "zł",
+  "exchange": {"from": "GBP", "factor": 3.7, "bills": {"5": 20, "10": 50, "20": 100, "50": 200},
+               "small": [10, 20, 50, 100, 200], "format": "{n} zł", "anyName": "любых злотых"},
+  "comment": "Quest data of the zloty story chain \"Remont\", second edition (babcia Jadzia and the plumber Zbyszek against the city's Great Dwarf Wash). Dialogue texts come from STORY.md (sections are matched by the English names in headings). Amounts are in zloty; each is one perfect block of one denomination, 3200-3400 such bills arrive. Quests 1, 2, 4 and both clients keep the first edition's assets (a save with a started chain goes on with the new texts); the first edition's other assets (quest Wallpaper Paste, the Dwarf Queen, Galya's message) were removed from the mod on 2026-11-18 (its sources: research/old-stories/PLN).",
+  "contentRoot": "/Game/Mods/NewCurrencyPLN/Story",
+  "textNamespace": "NewCurrencyPLN",
+  "startReputation": 17,
+  "doneEvent": "World.Event.PLN.Revealed",
+  "doneComment": "The world event that marks the chain done: set by the last message of this edition (New Dwarf) and by the reveal of the first one, so a save that finished the first edition gets no quests of this one (its order clients join at once).",
+  "denominations": [10, 20, 50, 100, 200, 500],
+  "compendium": {
+    "comment": "The pack's own copy of the game's World Banknote Compendium (BP_AllMoneyCompendium): a wall board with two frames (face and back) per denomination, sold in the market. Texts as in the game's Russian one.",
+    "name": "Компендиум польского злотого",
+    "description": "Выставочный альбом для размещения и отслеживания найденных польских банкнот.\nОт десятки до пятисотки: все польские короли и князья в одном строю.\nПольская корона, приколотая к стене.",
+    "title": "ПОЛЬСКИЙ ЗЛОТЫЙ zł",
+    "price": 100
+  },
+  "clients": [
+    {"id": "Zbyszek", "asset": "DA_Client_PLN_Zbyszek", "name": "Збышек", "texture": "T_PLN_Zbyszek", "placeholder": {"letter": "З", "colors": [[34, 88, 150], [240, 160, 50]]}, "tags": ["Client.Specific.PLN.Zbyszek", "Client.Type.Random"],
+     "orders": {"speaker": "Збышек", "minLevel": 17, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}},
+    {"id": "Jadwiga", "asset": "DA_Client_PLN_Jadwiga", "name": "Пани Ядвига", "texture": "T_PLN_Jadwiga", "placeholder": {"letter": "Я", "colors": [[150, 40, 70], [245, 190, 150]]}, "tags": ["Client.Specific.PLN.Jadwiga", "Client.Type.Random"],
+     "orders": {"speaker": "Ядвига", "minLevel": 17, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}}
+  ],
+  "speakers": {"Збышек": "Zbyszek", "Ядвига": "Jadwiga", "Фреш": "Player"},
+  "quests": [
+    {
+      "id": "BurstPipe", "asset": "DA_Quest_PLN_BurstPipe", "name": "Стояк", "client": "Zbyszek",
+      "tag": "Quest.Specific.Side.PLN.BurstPipe", "difficulty": 5, "reputation": 50, "crypto": 450,
+      "value": 60000, "rules": ["money-clean-dry", "no-trash", "no-fake"],
+      "comment": "one perfect block of PLN 20 = 30 packs x 100 bills = 60 000; 3200 such bills arrive",
+      "containers": [
+        {"class": "BP_Barrel_L", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0], "Object.Modifier.Dirty": [0.4, 0.7]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "PLN.20"]]}]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [120, 140], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}, "tags": [["Random", "PLN.50", "PLN.100"]]},
+          {"class": "BP_SmallTrash_Metal", "count": [3, 5]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Pickles", "asset": "DA_Quest_PLN_Pickles", "name": "Огурчики", "client": "Jadwiga",
+      "tag": "Quest.Specific.Side.PLN.Pickles", "difficulty": 6, "reputation": 70, "crypto": 650,
+      "value": 150000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of PLN 50 = 150 000; 3400 such bills arrive",
+      "containers": [
+        {"class": "BP_VintageCase", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [17, 17], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "PLN.50"]]}]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 120], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "tags": [["All", "PLN.100"]]},
+          {"class": "BP_MoneyBill", "count": [30, 40], "tags": [["All", "PLN.50", "Object.Property.Mark.Fake"]]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Workshop", "asset": "DA_Quest_PLN_Workshop", "name": "Мастерская", "client": "Zbyszek",
+      "tag": "Quest.Specific.Side.PLN.Workshop", "difficulty": 7, "reputation": 100, "crypto": 900,
+      "value": 300000, "rules": ["money-clean-dry", "no-chemical-stained", "no-trash"],
+      "comment": "one perfect block of PLN 100 = 300 000; 3300 such bills arrive, in restoration glue (Goo) and cement dust",
+      "containers": [
+        {"class": "BP_Suitcase", "count": 3, "generators": [
+          {"class": "BP_MoneyPack", "count": [11, 11], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "PLN.100"]]}]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [140, 160], "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "tags": [["All", "PLN.200"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [12, 16]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Pierogi", "asset": "DA_Quest_PLN_Pierogi", "name": "Пироги", "client": "Jadwiga",
+      "tag": "Quest.Specific.Side.PLN.Pierogi", "difficulty": 9, "reputation": 140, "crypto": 1200,
+      "value": 600000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of PLN 200 = 600 000; 3400 such bills arrive",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 1, "generators": [
+          {"class": "BP_MoneyPack", "count": [18, 18], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "PLN.200"]]}]}]},
+        {"class": "BP_LargeBox", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [8, 8], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "PLN.200"]]}]},
+          {"class": "BP_MoneyBill", "count": [35, 45], "tags": [["All", "PLN.100", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [2, 3]}]},
+        {"class": "BP_LadyBag", "count": 1, "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [80, 100], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]}, "tags": [["All", "PLN.500"]]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Dirty": [0.4, 0.7]}}}
+      ]
+    }
+  ],
+  "messages": [
+    {"id": "NewDwarf", "asset": "DA_Dialogue_PLN_NewDwarf", "client": "Zbyszek", "section": "New Dwarf", "afterQuest": "Pierogi", "delay": [20, 40], "event": "World.Event.PLN.Revealed"}
+  ]
+}

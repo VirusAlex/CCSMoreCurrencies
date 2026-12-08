@@ -1,0 +1,4 @@
+{
+  "comment": "Options of tools/compose_scans.sh for this pack. rotateFront: the fronts of the tenge are vertical; they are turned this many degrees counterclockwise to lie in the horizontal front zone of the texture. 270 puts the top of the front to the right, so the serial numbers along the long edge read the right way up, as on the real note lying horizontally.",
+  "rotateFront": 270
+}

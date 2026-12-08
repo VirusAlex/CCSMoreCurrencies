@@ -1,0 +1,24 @@
+# Build outputs and deployed packages
+/dist/
+
+# Everything in build/ is generated, except the stock inputs the builders read
+/build/*
+!/build/templates/
+!/build/stock-current/
+!/build/perfpack/
+/build/perfpack/run-*/
+
+# Dumps of the game's own assets (re-extract from the installed game)
+/research/json/
+/research/config/
+
+# This machine's paths and Python packages for the tools (tools/local.cfg.example, tools/env.sh)
+/tools/local.cfg
+/tools/pylib/
+
+# .NET build outputs
+tools/*/bin/
+tools/*/obj/
+
+__pycache__/
+*.pyc

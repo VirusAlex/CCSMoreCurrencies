@@ -1,0 +1,99 @@
+{
+  "code": "KZT",
+  "orderSupply": {"minimumBillsPerDenomination": 40},
+  "sign": "₸",
+  "exchange": {"from": "GBP", "factor": 450, "bills": {"5": 2000, "10": 5000, "20": 10000, "50": 20000},
+               "small": [200, 500, 1000, 2000, 5000, 10000], "format": "{n} ₸", "anyName": "любых тенге"},
+  "comment": "Quest data of the tenge story chain \"Baiga\", second edition (the horse breeder Bolat and his former jockey Serik). Dialogue texts come from STORY.md (sections are matched by the English names in headings). Amounts are in tenge; each is one perfect block of one denomination, 3200-3400 such bills arrive. Quests 1, 3, 4 and the client Bolat keep the first edition's assets (a save with a started chain goes on with the new texts); the first edition's other assets (quest Conference, Aigerim, the jockey Aibek and his reveal) were removed from the mod on 2026-11-18 (its sources: research/old-stories/KZT).",
+  "contentRoot": "/Game/Mods/NewCurrencyKZT/Story",
+  "textNamespace": "NewCurrencyKZT",
+  "startReputation": 20,
+  "doneEvent": "World.Event.KZT.Revealed",
+  "doneComment": "The world event that marks the chain done: set by the last message of this edition (Foal) and by the reveal of the first one, so a save that finished the first edition gets no quests of this one (its order clients join at once).",
+  "denominations": [200, 500, 1000, 2000, 5000, 10000, 20000],
+  "compendium": {
+    "comment": "The pack's own copy of the game's World Banknote Compendium (BP_AllMoneyCompendium): a wall board with two frames (face and back) per denomination, sold in the market. Texts as in the game's Russian one.",
+    "name": "Компендиум казахстанского тенге",
+    "description": "Выставочный альбом для размещения и отслеживания найденных казахстанских банкнот.\nОт двухсот до двадцати тысяч: весь тенге, что приходит из степи сумками.\nВеликая степь, приколотая к стене.",
+    "title": "КАЗАХСТАНСКИЙ ТЕНГЕ ₸",
+    "price": 100
+  },
+  "clients": [
+    {"id": "Bolat", "asset": "DA_Client_KZT_Bolat", "name": "Болат-ага", "texture": "T_KZT_Bolat", "placeholder": {"letter": "Б", "colors": [[120, 70, 30], [235, 190, 110]]}, "tags": ["Client.Specific.KZT.Bolat", "Client.Type.Random"],
+     "orders": {"speaker": "Болат", "minLevel": 20, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}},
+    {"id": "Serik", "asset": "DA_Client_KZT_Serik", "name": "Серик", "texture": "T_KZT_Serik", "placeholder": {"letter": "С", "colors": [[40, 45, 70], [210, 180, 120]]}, "tags": ["Client.Specific.KZT.Serik", "Client.Type.Random"],
+     "orders": {"speaker": "Серик", "minLevel": 20, "weight": 10, "rewardMultiplier": 1.2, "questTypes": ["Quest.Type.ProvidePounds"]}}
+  ],
+  "speakers": {"Болат": "Bolat", "Серик": "Serik", "Фреш": "Player"},
+  "quests": [
+    {
+      "id": "Saddlebag", "asset": "DA_Quest_KZT_Saddlebag", "name": "Коржун", "client": "Bolat",
+      "tag": "Quest.Specific.Side.KZT.Saddlebag", "difficulty": 5, "reputation": 50, "crypto": 450,
+      "value": 6000000, "rules": ["money-clean-dry", "no-trash", "no-fake"],
+      "comment": "one perfect block of KZT 2000 = 30 packs x 100 bills = 6 000 000; 3200 such bills arrive",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [16, 16], "modifiers": {"Object.Modifier.Dirty": [0.5, 0.9], "Object.Modifier.Wet": [0.6, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "KZT.2000"]]}]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "modifiers": {"Object.Modifier.Dirty": [0.6, 1.0]}, "generators": [
+          {"class": "BP_MoneyBill", "count": [120, 140], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}, "tags": [["Random", "KZT.500", "KZT.1000"]]},
+          {"class": "BP_SmallTrash_Other", "count": [3, 5]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Dirty": [0.7, 1.0]}}}
+      ]
+    },
+    {
+      "id": "LordByron", "asset": "DA_Quest_KZT_LordByron", "name": "Лорд Байрон", "client": "Serik",
+      "tag": "Quest.Specific.Side.KZT.LordByron", "difficulty": 6, "reputation": 70, "crypto": 650,
+      "value": 15000000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of KZT 5000 = 15 000 000; 3400 such bills arrive, wet from the Astana blizzard, with a partner's fakes and the horse's shipping invoices",
+      "containers": [
+        {"class": "BP_Suitcase", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [17, 17], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "KZT.5000"]]}]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [100, 120], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}, "tags": [["All", "KZT.10000"]]},
+          {"class": "BP_MoneyBill", "count": [30, 40], "tags": [["All", "KZT.5000", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Paper", "count": [8, 12]}],
+         "mix": {"count": [2, 3], "modifiers": {"Object.Modifier.Wet": [1.0, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Kumys", "asset": "DA_Quest_KZT_Kumys", "name": "Кумыс", "client": "Bolat",
+      "tag": "Quest.Specific.Side.KZT.Kumys", "difficulty": 7, "reputation": 100, "crypto": 900,
+      "value": 30000000, "rules": ["money-clean-dry", "no-chemical-stained", "no-trash"],
+      "comment": "one perfect block of KZT 10000 = 30 000 000; 3300 such bills arrive",
+      "containers": [
+        {"class": "BP_Barrel_L", "count": 3, "generators": [
+          {"class": "BP_MoneyPack", "count": [11, 11], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "KZT.10000"]]}]}]},
+        {"class": "BP_WoodenCrate", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [140, 160], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}, "tags": [["All", "KZT.20000"]]},
+          {"class": "BP_SmallTrash_Other", "count": [10, 14]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Goo": [0.5, 1.0]}}}
+      ]
+    },
+    {
+      "id": "Baiga", "asset": "DA_Quest_KZT_Baiga", "name": "Байга", "client": "Serik",
+      "tag": "Quest.Specific.Side.KZT.Baiga", "difficulty": 9, "reputation": 140, "crypto": 1200,
+      "value": 60000000, "rules": ["money-clean-dry", "no-fake", "no-trash"],
+      "comment": "one perfect block of KZT 20000 = 60 000 000; 3400 such bills arrive",
+      "containers": [
+        {"class": "BP_TravelBagBig", "count": 1, "generators": [
+          {"class": "BP_MoneyPack", "count": [18, 18], "modifiers": {"Object.Modifier.Dirty": [0.5, 0.9]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "KZT.20000"]]}]}]},
+        {"class": "BP_LargeBox", "count": 2, "generators": [
+          {"class": "BP_MoneyPack", "count": [8, 8], "modifiers": {"Object.Modifier.Wet": [0.6, 1.0]}, "inner": [
+            {"class": "BP_MoneyBill", "count": [100, 100], "tags": [["All", "KZT.20000"]]}]},
+          {"class": "BP_MoneyBill", "count": [35, 45], "tags": [["All", "KZT.10000", "Object.Property.Mark.Fake"]]},
+          {"class": "BP_SmallTrash_Other", "count": [3, 5]}]},
+        {"class": "BP_LadyBag", "count": 1, "generators": [
+          {"class": "BP_MoneyBill", "count": [40, 60], "modifiers": {"Object.Modifier.Dirty": [0.5, 0.9]}, "tags": [["All", "KZT.200"]]},
+          {"class": "BP_MoneyBill", "count": [20, 30], "modifiers": {"Object.Modifier.Dirty": [0.5, 0.9]}, "tags": [["All", "KZT.500"]]}],
+         "mix": {"count": [4, 6], "modifiers": {"Object.Modifier.Dirty": [0.5, 0.9]}}}
+      ]
+    }
+  ],
+  "messages": [
+    {"id": "Foal", "asset": "DA_Dialogue_KZT_Foal", "client": "Bolat", "section": "Foal", "afterQuest": "Baiga", "delay": [20, 40], "event": "World.Event.KZT.Revealed"}
+  ]
+}
