@@ -21,7 +21,7 @@ local Compendium = require('compendium')
 local H = require('UEHelpers')
 local Foreign = require('foreign') -- Currency Framework's currencies, hosted here when both run (foreign.lua)
 
-local VERSION = '1.3.5'
+local VERSION = '1.3.6'
 local MOD = 'NewCurrencyCore'
 
 local function log(msg) print('[' .. MOD .. '] ' .. tostring(msg) .. '\n') end
@@ -2445,15 +2445,25 @@ function TABLE.read(world)
     if not valid(lib) then error('FL_InteractiveObject defaults not found') end
     local out = {}
     lib:GetDenominations(world, out, {}, {}) -- UE4SS puts all the out parameters into the first table
-    local byTag, n, seen = {}, 0, {}
+    local byTag, n, seen, own = {}, 0, {}, {}
+    for _, tag in ipairs(Vanilla.billOrder) do own[tag] = true end
+    for _, d in ipairs(DENOMS) do own[d.tag] = true end
     for k in pairs(out.Bills or {}) do
         local tag = tagName(k)
         if tag then
             local o = {}
             lib:GetDenominationIndex({TagName = FName(tag)}, world, o)
             local at = tonumber(o.Index)
-            if not at or seen[at] then error('no index of its own for ' .. tag) end
-            byTag[tag], seen[at], n = at, true, n + 1
+            if not at then error('no index for ' .. tag) end
+            if seen[at] then
+                -- another mod's second tag on one row (Currency Framework: a collectible variant shares its banknote's
+                -- row, seen when its hooks are in before this read): kept with that row. The game's bills and ours
+                -- need a row each.
+                if own[tag] or own[seen[at]] then error('no index of its own for ' .. tag) end
+            else
+                seen[at], n = tag, n + 1
+            end
+            byTag[tag] = at
         end
     end
     if n == 0 then error('no bills in it') end
@@ -2489,8 +2499,11 @@ function TABLE.place(world)
     end
     table.sort(live, function(a, b) return a.at < b.at end)
     table.sort(dead)
-    local byTag, n = {}, 0
-    for _, r in ipairs(live) do byTag[r.tag] = n; n = n + 1 end
+    local byTag, n, last = {}, 0, nil
+    for _, r in ipairs(live) do
+        if r.at ~= last then n, last = n + 1, r.at end
+        byTag[r.tag] = n - 1 -- tags sharing a row (another mod's collectible variants) share its place
+    end
     local ours, added = {}, 0
     for _, d in ipairs(DENOMS) do
         ours[d.tag] = true
