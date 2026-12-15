@@ -23,6 +23,60 @@ local hooksReady, activity, pending, active, captureAsyncOrder
 -- game): LSD's notes are 1 to 5 dollars, and an order of 290 000 LSD was some 50 000 bills to sort (2026-12-07,
 -- Discord), so its orders ask for half.
 local ORDER_LIMIT = 2000000000
+
+-- The generator's amounts are whole steps of 5000 USD (QuestGenerator.MoneyValueStep): at the game's rates (1 and 100)
+-- an order of one note always asks for whole notes, and whole packs of 100 of them. At ours it may not: an AMD order of
+-- 290 000 USD at 385 asked for 111 650 000 in 20 000 notes, 5582.5 of them (2026-12-15, Discord). Such an order gets
+-- the rate nearest to its own at which the amount comes out whole (wholeRate below), for as long as it is made.
+local function f32(x) return (string.unpack('<f', string.pack('<f', x))) end -- the game keeps rates and money as float
+
+local function gcd(a, b)
+    while b ~= 0 do a, b = b, a % b end
+    return a
+end
+
+-- what the amount of an order must be a multiple of: the note of an order of one note, or the smallest note for one of
+-- any of the pack's notes; times 100 for packs and blocks (whole packs, as the game's own orders)
+local function orderUnit(pack, rules)
+    local unit = 1
+    pcall(function()
+        local names = rules:get()
+        for i = 1, names:GetArrayNum() do
+            local r = byRule[names[i]:ToString()]
+            if r and r.pack == pack then
+                local u = math.tointeger((r.value or pack.smallest) * (r.kind == 'bills' and 1 or 100))
+                if u and u > 0 then unit = unit // gcd(unit, u) * u end
+            end
+        end
+    end)
+    return unit
+end
+
+-- usd at a float rate comes out as total and no cents: the game multiplies in float and keeps the float nearest the
+-- product (2026-12-15, hidden test: 295 000 USD at 382.237274 gave 112 759 992, not 112 759 995.88 or 112 760 000),
+-- whole units below it and cents of what is over
+local function exactAt(usd, rate, total)
+    local x = f32(usd * rate)
+    return x >= total and x - total < 0.005
+end
+
+-- the float rate nearest to rate at which usd comes out as a whole number of units (at most limit, within a fifth of
+-- the amount); nil when it already does or there is none
+local function wholeRate(usd, rate, unit, limit)
+    local exact = usd * rate
+    local base = math.floor(exact / unit + 0.5)
+    if unit <= 1 or exactAt(usd, f32(rate), base * unit) then return nil end
+    for d = 0, 2000 do
+        for _, k in ipairs({base - d, base + d}) do
+            local total = k * unit
+            if k >= 1 and total <= limit and math.abs(total - exact) <= exact / 5 then
+                local r = f32(total / usd)
+                if exactAt(usd, r, total) then return r, total end
+            end
+        end
+    end
+end
+
 local settingsCDO
 local function setRate(pack, rate)
     settingsCDO = settingsCDO or StaticFindObject('/Script/CashCleanerSim.Default__ProjectSettings')
@@ -157,14 +211,25 @@ local function installHooks(ctx)
                 pack.code:upper(), share * 100))
         end
         local rate = pack.rate and pack.rate * pack.amount * share
-        local over = okV and type(usd) == 'number' and usd > 0 and rate and usd * rate > ORDER_LIMIT
-        if rate and (over or rate ~= pack.rate) and not state.lowered then
-            local ok, err = pcall(setRate, pack, over and ORDER_LIMIT / usd or rate)
+        local known = okV and type(usd) == 'number' and usd > 0
+        local over = known and rate and usd * rate > ORDER_LIMIT
+        local wanted = over and ORDER_LIMIT / usd or rate
+        local whole, total, unit
+        if known and wanted and not state.lowered then
+            unit = orderUnit(pack, rules)
+            whole, total = wholeRate(usd, wanted, unit, ORDER_LIMIT)
+        end
+        if wanted and (over or whole or rate ~= pack.rate) and not state.lowered then
+            local ok, err = pcall(setRate, pack, whole or wanted)
             if ok then
                 state.lowered = true
                 if over then
                     pack.log(('ORDER %s of %d USD would ask for %.0f %s, over the game\'s int32 money: it asks for %d'):format(
                         pack.code:upper(), usd, usd * rate, pack.code:upper(), ORDER_LIMIT))
+                end
+                if whole then
+                    pack.log(('ORDER %s of %d USD asks for %d instead of %.0f: whole multiples of %d'):format(
+                        pack.code:upper(), usd, total, usd * wanted, unit))
                 end
             else
                 pack.log('WARNING ORDER rate not changed for an order: ' .. tostring(err))
@@ -268,6 +333,8 @@ function M.install(ctx)
         amount = 1
     end
     pack.amount = amount
+    pack.smallest = math.huge
+    for _, n in ipairs(pack.denominations) do pack.smallest = math.min(pack.smallest, tonumber(n)) end
     -- the pound note each note of ours stands in for on the routes of one note (noteShare)
     pack.templateValue = {}
     for pound, ours in pairs(pack.ruleDenominations) do pack.templateValue[tonumber(ours)] = tonumber(pound) end
@@ -284,7 +351,8 @@ function M.install(ctx)
         local kind, n = name:match('^(%a+)%-' .. code .. '(%d*)$')
         if kinds[kind] then
             pack.ruleNames[name] = key
-            registrations[name] = {pack = pack, denomination = n ~= '' and FName(tag .. '.' .. n) or nil, value = tonumber(n)}
+            registrations[name] = {pack = pack, denomination = n ~= '' and FName(tag .. '.' .. n) or nil, value = tonumber(n),
+                kind = kind}
         end
     end
     for kind in pairs(kinds) do
