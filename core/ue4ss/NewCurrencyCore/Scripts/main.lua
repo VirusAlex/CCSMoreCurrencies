@@ -21,7 +21,7 @@ local Compendium = require('compendium')
 local H = require('UEHelpers')
 local Foreign = require('foreign') -- Currency Framework's currencies, hosted here when both run (foreign.lua)
 
-local VERSION = '1.3.6'
+local VERSION = '1.3.7'
 local MOD = 'NewCurrencyCore'
 
 local function log(msg) print('[' .. MOD .. '] ' .. tostring(msg) .. '\n') end
@@ -1664,10 +1664,12 @@ end
 -- {[index] = material}.
 function NIAG.others(system, vanillaCount)
     local byIndex = NIAG.live(system)
+    local meshes = NIAG.meshLooks(system)
     local gameLook, out = {}, {}
     for vis = 0, vanillaCount - 1 do
         local m = byIndex[vis] and NIAG.material(byIndex[vis][1])
         if m then gameLook[m:GetAddress()] = true end
+        if valid(meshes[vis]) then gameLook[meshes[vis]:GetAddress()] = true end
     end
     for vis, list in pairs(byIndex) do
         if vis >= vanillaCount and not BY_VIS[vis] and vis < POOL_FREE_VIS - 1000 then
@@ -1675,7 +1677,122 @@ function NIAG.others(system, vanillaCount)
             if m and not gameLook[m:GetAddress()] then out[vis] = m end
         end
     end
+    for k, m in pairs(meshes) do
+        if k >= vanillaCount and not BY_VIS[k] and not out[k] and valid(m) and not gameLook[m:GetAddress()] then out[k] = m end
+    end
     return out
+end
+
+-- The material of each row a mesh array draws (Currency Framework 1.20 and later: its bill piles have one mesh per row
+-- of the game's table, the row's material on the mesh): {[row] = material}, empty for a system without one.
+function NIAG.meshLooks(system)
+    local looks = {}
+    pcall(function()
+        local handles = system.EmitterHandles
+        for i = 1, handles:GetArrayNum() do
+            local e = unwrap(handles[i]).VersionedInstance.Emitter
+            if valid(e) and next(looks) == nil then
+                for v = 1, e.VersionData:GetArrayNum() do
+                    local rs = unwrap(e.VersionData[v]).RendererProperties
+                    for j = 1, rs:GetArrayNum() do
+                        local r = rs[j]
+                        local bound = false
+                        pcall(function() bound = r.MeshIndexBinding.DataSetName:ToString() == 'VisibilityTag' end)
+                        if bound and next(looks) == nil then
+                            for k = 1, r.meshes:GetArrayNum() do
+                                pcall(function()
+                                    local m = unwrap(unwrap(r.meshes[k]).Mesh.StaticMaterials[1]).MaterialInterface
+                                    if valid(m) then looks[k - 1] = m end
+                                end)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    return looks
+end
+
+-- The rows of the game's table a system draws: every mesh of a renderer that picks its mesh by the particle's row
+-- (a mesh array: Currency Framework 1.20 and later binds MeshIndex to VisibilityTag, one mesh per row with that row's
+-- material), else the RendererVisibility of each mesh renderer with a material of its own below the unused ids
+-- (10000 and on). Currency Framework's pack template has four renderers without one at 14-17, our first rows.
+function NIAG.drawnBy(system)
+    local draws, n, meshArray = {}, 0, false
+    pcall(function()
+        local handles = system.EmitterHandles
+        for i = 1, handles:GetArrayNum() do
+            local e = unwrap(handles[i]).VersionedInstance.Emitter
+            if valid(e) then
+                for v = 1, e.VersionData:GetArrayNum() do
+                    local rs = unwrap(e.VersionData[v]).RendererProperties
+                    for j = 1, rs:GetArrayNum() do
+                        local r = rs[j]
+                        if valid(r) and r:GetClass():GetFName():ToString() == 'NiagaraMeshRendererProperties' then
+                            local meshes, bound = 0, false
+                            pcall(function() meshes = r.meshes:GetArrayNum() end)
+                            pcall(function() bound = r.MeshIndexBinding.DataSetName:ToString() == 'VisibilityTag' end)
+                            if meshes > 1 and bound then
+                                for k = 0, meshes - 1 do draws[k] = true end
+                                meshArray = true
+                            else
+                                local vis = unwrap(r.RendererVisibility)
+                                if vis < 10000 and NIAG.material(r) then draws[vis] = true end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    for _ in pairs(draws) do n = n + 1 end
+    return draws, n, meshArray
+end
+
+-- Another mod's system as the template of a heap class: Currency Framework 1.20 and later selects whole cooked systems
+-- at its start (NS_CF_Bill<N>: one mesh per row of the game's table, ours included; NS_CF_Pack<N> and NS_CF_Dryer<N>:
+-- a renderer per row of its own) and sets them on the class's Niagara template and on the heaps that have the game's
+-- system. Returns that system and the rows it draws; nil while the template has the game's system (or ours, the same
+-- name with a suffix). Heaps get ours, with that mod's notes read from its system (NIAG.others), and keep its system
+-- only where it draws them better: a mesh array for a heap of NIAG.MESH_ARRAY_ROWS rows and more, a renderer per row for
+-- a heap with notes of that mod, when it draws every row of the heap. Measured 2026-12-15, 16 piles of 30 000 bills
+-- (PileBench): Currency Framework's mesh array costs about the same for any number of rows (+7.1 ms a frame with 4 rows
+-- a pile, +8.1 ms with 72), our pool copies by the rows they have (+2.6 ms with 4, +12.3 ms with 72).
+NIAG.TEMPLATE = {BP_MoneyPile_C = 'NS_MoneyPile', BP_MoneyPackPile_C = 'NS_MoneyPacksPile', BP_Dryer_C = 'NS_MoneyDryer'}
+NIAG.MESH_ARRAY_ROWS = 40
+NIAG.foreignState = {}
+function NIAG.foreign(class)
+    local original = NIAG.TEMPLATE[class]
+    if not original then return nil end
+    local st = NIAG.foreignState[class]
+    if not st then st = {}; NIAG.foreignState[class] = st end
+    if not valid(st.template) then
+        local short = class:gsub('_C$', '')
+        st.template = StaticFindObject('/Game/Core/Objects/' .. short .. '.' .. class .. ':Niagara_GEN_VARIABLE')
+        if not valid(st.template) then return nil end
+    end
+    local asset = st.template.Asset
+    if not valid(asset) then return nil end
+    local addr = asset:GetAddress()
+    if st.addr ~= addr then
+        st.addr = addr
+        local name = asset:GetFName():ToString()
+        if name == original or name:sub(1, #original + 1) == original .. '_' then
+            st.system, st.draws, st.name = nil, nil, nil
+        else
+            local n
+            st.system, st.name = asset, name
+            st.draws, n, st.meshArray = NIAG.drawnBy(asset)
+            local ours = 0
+            for _, d in ipairs(DENOMS) do if st.draws[d.vis] then ours = ours + 1 end end
+            st.ours = ours
+            log(string.format('HEAP %s: another mod\'s %s is its template (%s), drawing %d rows, %d of our %d', class, name,
+                st.meshArray and 'a mesh array' or 'a renderer per row', n, ours, #DENOMS))
+        end
+        st.changed = true
+    end
+    return st.system, st.draws
 end
 
 -- our materials into the renderers of a system for our denominations (index >= vanillaCount); returns the
@@ -1771,9 +1888,10 @@ local function patchHeaps(world, vanillaCount)
                 end
             end
             -- the dryer's copies with empty slots: for Currency Framework's notes hosted here, or for those of a mod whose
-            -- own system won over ours (their renderers are read from it when a dryer first needs the copy)
+            -- own system won over ours or is set on the dryers later (their renderers are read from it when a dryer
+            -- first needs the copy). Loaded always: Currency Framework 1.20 sets its system on the dryers after start.
             local copies = {}
-            if heap.cooked and (#Foreign.notes > 0 or baseForeign) then
+            if heap.cooked then
                 local short = heap.system:match('[^.]+$')
                 for _, k in ipairs({16, 32, 64, 128}) do
                     local name = short .. '_NCS' .. k
@@ -1804,12 +1922,19 @@ local function patchHeaps(world, vanillaCount)
                     for j = 1, s.size do slots[j] = byIndex[POOL_FREE_VIS + j - 1] end
                     if #slots == s.size then spareAll[#spareAll + 1] = {system = s.system, size = s.size, slots = slots, name = s.name} end
                 end
-                -- notes of other mods in the game's system (NIAG.others), read when first asked and again (at most every
-                -- 2 s) when an index is not found: that mod may set its renderers up after this core
-                local looks, readAt = {}, nil
+                -- notes of other mods in the game's system (NIAG.others), and in another mod's system set as the
+                -- template (NIAG.foreign), read when first asked and again (at most every 2 s) when an index is not
+                -- found: that mod may set its renderers up after this core
+                local looks, readAt, owner = {}, nil, heap.owner
                 local function others(index)
                     if index ~= nil and valid(looks[index]) then return looks[index] end
-                    if not readAt or os.clock() - readAt > 2 then readAt = os.clock(); looks = NIAG.others(base, vanillaCount) end
+                    if not readAt or os.clock() - readAt > 2 then
+                        readAt = os.clock(); looks = NIAG.others(base, vanillaCount)
+                        local lib = NIAG.foreign(owner)
+                        if lib then
+                            for vis, m in pairs(NIAG.others(lib, vanillaCount)) do if looks[vis] == nil then looks[vis] = m end end
+                        end
+                    end
                     if index == nil then return looks end
                     return looks[index]
                 end
@@ -2133,7 +2258,19 @@ local function installHeaps(restart, vanillaCount)
             sets[addr] = key
             local hs = heapSystems[class]
             local want
-            if hs and #hs.pool > 0 then
+            local lib, draws = NIAG.foreign(class)
+            if lib and #list > 0 then
+                local all, theirs = true, false
+                for _, v in ipairs(list) do
+                    if not draws[v] then all = false; break end
+                    if v >= vanillaCount and not BY_VIS[v] then theirs = true end
+                end
+                local meshArray = NIAG.foreignState[class].meshArray
+                if all and (meshArray and #list >= NIAG.MESH_ARRAY_ROWS or not meshArray and theirs) then want = lib end
+            end
+            if want then
+                -- another mod's system draws this heap better (NIAG.foreign): the heap keeps it, or gets it back
+            elseif hs and #hs.pool > 0 then
                 if #list == 0 then return end -- empty: it keeps what it has
                 local cur = fx:GetAsset()
                 for _, p in ipairs(hs.pool) do
@@ -2257,16 +2394,31 @@ local function installHeaps(restart, vanillaCount)
         -- by a later dryer (a mod that set its renderers up late) gets a copy not filled yet, if any is left
         local chosen, chosenKey, filled = nil, nil, {}
         local function prepare(world)
+            -- another mod's system set on the dryers (NIAG.foreign): kept when it draws all of ours, else its notes are
+            -- drawn with our copy as those of another mod's NS_MoneyDryer are
+            local lib, draws = NIAG.foreign('BP_Dryer_C')
+            if lib then
+                local all = true
+                for _, d in ipairs(DENOMS) do if not draws[d.vis] then all = false; break end end
+                if all then return lib end
+            end
             local full = spare[#spare].byIndex
-            local others = {} -- {vis, note (Currency Framework's, hosted) or mat (of the other system's renderer)}
-            for _, f in ipairs(Foreign.notes) do if f.vis then others[#others + 1] = {vis = f.vis, note = f} end end
+            local others, seen = {}, {} -- {vis, note (Currency Framework's, hosted) or mat (of the other system's renderer)}
+            for _, f in ipairs(Foreign.notes) do if f.vis then others[#others + 1] = {vis = f.vis, note = f}; seen[f.vis] = true end end
             if dryer.baseForeign then
                 for vis, m in pairs(NIAG.others(dryer.baseSystem, vanillaCount or 14)) do
                     -- (with Currency Framework hosted here its notes have rows in the table: no particle has 10001 and on)
                     local unused = #Foreign.notes > 0 and vis > 10000
-                    if not Foreign.byVis[vis] and not full[vis] and not unused then others[#others + 1] = {vis = vis, mat = m} end
+                    if not Foreign.byVis[vis] and not full[vis] and not unused then others[#others + 1] = {vis = vis, mat = m}; seen[vis] = true end
                 end
             end
+            if lib then
+                for vis, m in pairs(NIAG.others(lib, vanillaCount or 14)) do
+                    if not seen[vis] and not Foreign.byVis[vis] and not full[vis] then others[#others + 1] = {vis = vis, mat = m}; seen[vis] = true end
+                end
+            end
+            -- nothing of another mod to draw: the plain system (ours), which the dryers have unless that mod's is set
+            if #others == 0 and not dryer.baseForeign then return lib and dryer.baseSystem or nil end
             table.sort(others, function(a, b) return a.vis < b.vis end)
             for _, o in ipairs(others) do
                 if o.note then
@@ -2306,7 +2458,8 @@ local function installHeaps(restart, vanillaCount)
             for _, o in ipairs(others) do if #shown < 12 then shown[#shown + 1] = tostring(o.vis) end end
             log(string.format('HEAP the dryer draws %d of %d notes of other mods with %s (%d of Currency Framework hosted '
                 .. 'here, %d from %s%s)', placed, #others, copy.name, fromNotes, fromSystem,
-                dryer.baseForeign and 'the other mod\'s NS_MoneyDryer' or 'no other system',
+                dryer.baseForeign and 'the other mod\'s NS_MoneyDryer' or lib and ('the other mod\'s ' .. lib:GetFName():ToString())
+                    or 'no other system',
                 #shown > 0 and ('; rows ' .. table.concat(shown, ' ') .. (#others > #shown and ' ...' or '')) or ''))
             return chosen
         end
@@ -2326,7 +2479,37 @@ local function installHeaps(restart, vanillaCount)
             RegisterHook(path .. ':Initialize', swap)
             RegisterHook(path .. ':ReceiveBeginPlay', swap)
         end
+        NIAG.swapDryer = swap
     end
+    -- Currency Framework 1.20 and later sets its systems on the templates, and on the heaps and dryers that have the
+    -- game's system, once it has started (after this core, after a save is loaded). When a template gets another mod's
+    -- system (or the game's back), the heaps and dryers there now are looked at again; later ones get theirs from
+    -- their own update or set-up.
+    every(2000, 'heap-foreign', function()
+        for class in pairs(NIAG.TEMPLATE) do
+            local okF = pcall(NIAG.foreign, class)
+            local st = NIAG.foreignState[class]
+            if okF and st and st.changed then
+                st.changed = false
+                if st.system or st.wasForeign then
+                    local n = 0
+                    for _, a in ipairs(FindAllOf(class) or {}) do
+                        if valid(a) and not a:GetFullName():find('Default__', 1, true) then
+                            n = n + 1
+                            if class == 'BP_Dryer_C' then
+                                if NIAG.swapDryer then NIAG.swapDryer(a) end
+                            else
+                                onUpdate(a)
+                            end
+                        end
+                    end
+                    log(string.format('HEAP %s: template now %s, %d in the world looked at again', class,
+                        st.name or 'the game\'s system', n))
+                end
+                st.wasForeign = st.system ~= nil
+            end
+        end
+    end)
 end
 
 local stats = {denominations = 0}
@@ -2458,12 +2641,20 @@ function TABLE.read(world)
             if seen[at] then
                 -- another mod's second tag on one row (Currency Framework: a collectible variant shares its banknote's
                 -- row, seen when its hooks are in before this read): kept with that row. The game's bills and ours
-                -- need a row each.
-                if own[tag] or own[seen[at]] then error('no index of its own for ' .. tag) end
+                -- need a row each. Another mod's tag on a row of the game's or ours: that mod's index is not settled
+                -- yet (Currency Framework 2.0 while it installs gave VEF 100000 the index of USD 50, 2026-12-15); the
+                -- row stays its own tag's, that mod adds its rows after ours itself.
+                if own[tag] and own[seen[at]] then error('no index of its own for ' .. tag) end
+                if own[tag] then
+                    byTag[seen[at]] = nil
+                    seen[at] = tag
+                elseif own[seen[at]] then
+                    tag = nil
+                end
             else
                 seen[at], n = tag, n + 1
             end
-            byTag[tag] = at
+            if tag then byTag[tag] = at end
         end
     end
     if n == 0 then error('no bills in it') end
@@ -2540,10 +2731,15 @@ function TABLE.place(world)
     table.sort(others)
     TABLE.others = others
     for _, v in ipairs(VANILLA_XXL) do
-        local values = {}
+        local values, seen = {}, {}
         for tag in pairs(byTag) do
             local num = tag:match('^' .. PREFIX:gsub('%.', '%%.') .. v.code .. '%.(%d+)$')
-            if num then values[#values + 1] = tonumber(num) end
+            if num and not seen[tonumber(num)] then seen[tonumber(num)] = true; values[#values + 1] = tonumber(num) end
+        end
+        -- notes Currency Framework adds to a game currency: its rows come after this read, and its counter cycles
+        -- them with the game's (Foreign.native), so the menu shows them too
+        for _, n in ipairs(Foreign.native[v.code] or {}) do
+            if not seen[n] then seen[n] = true; values[#values + 1] = n end
         end
         table.sort(values, function(a, b) return a > b end)
         values[#values + 1] = 0

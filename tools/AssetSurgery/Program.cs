@@ -94,7 +94,13 @@ else if (mode == "add-renderers" || mode == "variant")
         // diagnostic: "orphan" adds the cloned exports but does not reference them from the emitter
         orphan = args.Length > 7 && args[7] == "orphan";
     }
-    else
+    // variant ... [bare=<emitter>,<emitter>]: those emitters keep no renderer at all (their simulation stays; their
+    // renderer exports stay, unreferenced). The inside of a pile of bills (emitter Insides) is hidden by the bills
+    // around it; Currency Framework 1.20 draws its bill piles without it.
+    var bare = new HashSet<string>();
+    if (mode == "variant" && args.Length > 7 && args[7].StartsWith("bare="))
+        foreach (var name in args[7].Substring(5).Split(',', StringSplitOptions.RemoveEmptyEntries)) bare.Add(name);
+    if (mode != "add-renderers")
     {
         keepOthers = args[5] == "1";
         foreach (var part in args[6].Split(',', StringSplitOptions.RemoveEmptyEntries))
@@ -113,6 +119,13 @@ else if (mode == "add-renderers" || mode == "variant")
         if (original[i] is not NormalExport emitter || emitter.GetExportClassType().ToString() != "NiagaraEmitter") continue;
         var versionData = (ArrayPropertyData)emitter.Data.First(p => p.Name.ToString() == "VersionData");
         var renderers = (ArrayPropertyData)((StructPropertyData)versionData.Value[0]).Value.First(p => p.Name.ToString() == "RendererProperties");
+        if (bare.Contains(emitter.ObjectName.Value.Value))
+        {
+            Console.WriteLine($"{emitter.ObjectName}: no renderers (bare), {renderers.Value.Length} dropped");
+            renderers.Value = new PropertyData[0];
+            emitters++;
+            continue;
+        }
         var refs = renderers.Value.Cast<ObjectPropertyData>().ToList();
         var exportsOf = refs.Select(r => (NormalExport)r.Value.ToExport(asset)).ToList();
         var template = exportsOf.FirstOrDefault(e => Visibility(e) == templateVis)

@@ -36,6 +36,13 @@ POOL="${POOL:-1:12 2:12 4:12 8:10 16:6 32:3}"
 # empty slots of the NCAll copies <System>_NCAllS<k> (mode pool) for the notes of other mods in a heap that gets no
 # pool copy (core: NIAG.SPARE_ALL)
 SPARE_ALL="${SPARE_ALL:-16 32 64}"
+# emitters of a system's pool copies (mode pool) that keep no renderer, "<System>=<emitter>,..." each: the inside of a
+# pile of bills (NS_MoneyPile=Insides) is hidden by the bills around it, its renderers cost frame time on every heap
+# (Currency Framework 1.20 draws its bill piles without it). Measured 2026-12-15, 16 piles of 30 000 bills in view:
+# 4 denominations a pile +1.24 ms a frame with it, +1.06 without; 65 denominations +10.66 ms with it, +4.37 without;
+# no visible difference. BARE= (empty) keeps every emitter's renderers.
+BARE="${BARE-NS_MoneyPile=Insides}"
+bare_of() { for b in $BARE; do [ "${b%%=*}" = "$1" ] && echo "bare=${b#*=}"; done; return 0; }
 # spare renderers: the denominations of all packs in currencies/ (tools/niagara_count.py) plus RESERVE (default 0).
 # Every renderer costs frame time on every heap even with no particle of its own (measured 2026-11-17, hidden
 # rendered game in the test save, heaps in view: 0 spare 37.0 FPS, 29 spare 32.2, 48 spare 26.5, 200 spare 10.2),
@@ -91,22 +98,23 @@ for pair in $MODES; do
             # copies with only empty slots (none of the game's renderers): RendererVisibility 60000.. until the core
             # gives a copy the denominations of a heap; sizes:copies from POOL, and <System>_NCAll for a heap with more
             SYSTEMS="${SYSTEMS% $s}"
+            ba=$(bare_of "$s")
             for sc in $POOL; do
                 size="${sc%%:*}"; k=1
                 while [ $k -le "${sc#*:}" ]; do
                     v="${s}_NCP${size}n$(printf %02d $k)"; SYSTEMS="$SYSTEMS $v=$s"
-                    tool "$SURGERY" variant "$LEGACY/$FX/$s.uasset" "$USMAP" "$RUN/in/$FX/$v.uasset" $TEMPLATE 0 "60000-$((60000 + size - 1))" | tail -1
+                    tool "$SURGERY" variant "$LEGACY/$FX/$s.uasset" "$USMAP" "$RUN/in/$FX/$v.uasset" $TEMPLATE 0 "60000-$((60000 + size - 1))" $ba | tail -1
                     k=$((k + 1))
                 done
             done
             if [ "$COUNT" -gt 0 ]; then
                 v="${s}_NCAll"; SYSTEMS="$SYSTEMS $v=$s"
-                tool "$SURGERY" variant "$LEGACY/$FX/$s.uasset" "$USMAP" "$RUN/in/$FX/$v.uasset" $TEMPLATE 1 "$FIRST-$((FIRST + COUNT - 1))" | tail -1
+                tool "$SURGERY" variant "$LEGACY/$FX/$s.uasset" "$USMAP" "$RUN/in/$FX/$v.uasset" $TEMPLATE 1 "$FIRST-$((FIRST + COUNT - 1))" $ba | tail -1
                 # NCAll plus k empty slots: a heap with notes of other mods (Currency Framework's rows after ours) that
                 # gets no pool copy; the core fills the slots with those notes (2026-12-03)
                 for k in $SPARE_ALL; do
                     v="${s}_NCAllS$k"; SYSTEMS="$SYSTEMS $v=$s"
-                    tool "$SURGERY" variant "$LEGACY/$FX/$s.uasset" "$USMAP" "$RUN/in/$FX/$v.uasset" $TEMPLATE 1                         "$FIRST-$((FIRST + COUNT - 1)),60000-$((60000 + k - 1))" | tail -1
+                    tool "$SURGERY" variant "$LEGACY/$FX/$s.uasset" "$USMAP" "$RUN/in/$FX/$v.uasset" $TEMPLATE 1                         "$FIRST-$((FIRST + COUNT - 1)),60000-$((60000 + k - 1))" $ba | tail -1
                 done
             fi;;
         *) echo "unknown mode $mode"; exit 1;;

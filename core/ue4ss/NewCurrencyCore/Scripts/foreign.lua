@@ -19,6 +19,7 @@ local F = {
     byTag = {},      -- tag -> note
     byVis = {},      -- index in the game's bill table -> note (set by TABLE.place)
     left = {},       -- its currencies left out (same code as one of ours), by code
+    native = {},     -- without the handshake: notes its edits of a game currency have, [code] = {values}
 }
 local PREFIX = 'Object.Property.Denomination.'
 local ENGINE = '/Script/Engine.'
@@ -102,6 +103,69 @@ local function currencyOf(id, dir, p, registered)
     return c
 end
 
+-- Currency Framework 2.0 and later: a Core and Project Packs, each in Projects/<project ID>, its project.lua naming its
+-- currency folders (in Projects/<ID>/CurrencyPacks). That mod loads them in this order (CFProjects.lua select):
+-- project-config.lua priority first, then by project name, then by ID; a project its last start did not load
+-- (project-status.tsv) is left out. Returns {id, dir} per currency; nil and why when there is no Projects folder.
+local function projectPacks(root)
+    local okT, tree = pcall(IterateGameDirectories)
+    if not okT or type(tree) ~= 'table' then return nil, 'the game folders cannot be listed' end
+    local function walk(node)
+        for _, name in ipairs({'Binaries', 'Win64', 'ue4ss', 'Mods', 'CurrencyFramework', 'Projects'}) do
+            local found
+            for key, value in pairs(node) do
+                if type(key) == 'string' and key:lower() == name:lower() and type(value) == 'table' then found = value; break end
+            end
+            if not found then return nil end
+            node = found
+        end
+        return node
+    end
+    local dir = walk(tree)
+    if not dir then
+        for _, n in pairs(tree) do if type(n) == 'table' then dir = walk(n); if dir then break end end end
+    end
+    if not dir then return nil, 'no Projects folder' end
+    local config = data(root .. '/project-config.lua')
+    local priority = {}
+    if type(config) == 'table' and type(config.priority) == 'table' then
+        for i, id in ipairs(config.priority) do priority[id] = i end
+    end
+    local status = {}
+    local f = io.open(root .. '/project-status.tsv', 'r')
+    if f then
+        for line in f:lines() do
+            local id, s = line:match('^([^\t]+)\t([^\t\r]+)')
+            if id then status[id] = s end
+        end
+        f:close()
+    end
+    local projects = {}
+    for id, node in pairs(dir) do
+        if type(id) == 'string' and #id <= 64 and id:match('^[a-z0-9][a-z0-9_%-]*$') and type(node) == 'table'
+                and (status[id] == nil or status[id] == 'Loaded') then
+            local path = root .. '/Projects/' .. id
+            local p = data(path .. '/project.lua')
+            if type(p) == 'table' and p.id == id and type(p.currencies) == 'table' then
+                projects[#projects + 1] = {id = id, path = path, p = p, name = (type(p.name) == 'string' and p.name or id):lower()}
+            end
+        end
+    end
+    table.sort(projects, function(a, b)
+        local pa, pb = priority[a.id] or math.huge, priority[b.id] or math.huge
+        if pa ~= pb then return pa < pb end
+        if a.name ~= b.name then return a.name < b.name end
+        return a.id < b.id
+    end)
+    local list = {}
+    for _, pr in ipairs(projects) do
+        for _, cur in ipairs(pr.p.currencies) do
+            if type(cur) == 'string' then list[#list + 1] = {id = cur, dir = pr.path .. '/CurrencyPacks/' .. cur} end
+        end
+    end
+    return list
+end
+
 -- Reads Currency Framework's packs. mods: the ue4ss Mods folder; ours: [code] = currency tag for the active packs of
 -- this core; registered(tag): is that tag registered.
 function F.load(mods, ours, registered)
@@ -112,14 +176,34 @@ function F.load(mods, ours, registered)
         F.legacy = enabled(mods, 'CurrencyFramework')
         if not F.legacy then return end
     end
+    -- its packs: CurrencyPacks/packs.lua before 2.0, Project Packs since
+    local list = {}
     local ids, err = data(root .. '/CurrencyPacks/packs.lua')
-    if type(ids) ~= 'table' then log('WARNING INTEROP Currency Framework packs.lua not read: ' .. tostring(err)); return end
-    for _, id in ipairs(ids) do
-        local dir = root .. '/CurrencyPacks/' .. tostring(id)
+    if type(ids) == 'table' then
+        for _, id in ipairs(ids) do list[#list + 1] = {id = id, dir = root .. '/CurrencyPacks/' .. tostring(id)} end
+    else
+        local projects, perr = projectPacks(root)
+        if not projects then
+            log('WARNING INTEROP Currency Framework packs not read: ' .. tostring(err) .. '; Project Packs: ' .. tostring(perr))
+            return
+        end
+        list = projects
+    end
+    for _, e in ipairs(list) do
+        local id, dir = e.id, e.dir
         local p, perr = type(id) == 'string' and id:match('^[%w_%-]+$') and data(dir .. '/currency.lua')
         if type(p) ~= 'table' or type(p.code) ~= 'string' or type(p.tag) ~= 'string' or type(p.denominations) ~= 'table' then
             log('WARNING INTEROP Currency Framework pack ' .. tostring(id) .. ' not read: ' .. tostring(perr or 'no code, tag or notes'))
         elseif F.legacy then
+            -- an edit of a game currency (more notes of USD: Grom's Currency Studio Currencies adds USD 1, 2 and
+            -- EUR 500): that mod's XXL counter cycles them with the game's notes (CFMachines), so the menu does too
+            if p.native then
+                local list = F.native[p.code] or {}
+                for _, d in ipairs(p.denominations) do
+                    if type(d) == 'table' and math.type(d.value) == 'integer' then list[#list + 1] = d.value end
+                end
+                F.native[p.code] = list
+            end
             -- running alone it keeps every one of its own currencies (same code as ours or not) in its cycle
             if not p.native then
                 local c = currencyOf(id, dir, p, registered)
