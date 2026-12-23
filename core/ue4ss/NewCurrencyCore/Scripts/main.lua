@@ -21,7 +21,7 @@ local Compendium = require('compendium')
 local H = require('UEHelpers')
 local Foreign = require('foreign') -- Currency Framework's currencies, hosted here when both run (foreign.lua)
 
-local VERSION = '1.3.10'
+local VERSION = '1.3.11'
 local MOD = 'NewCurrencyCore'
 
 local function log(msg) print('[' .. MOD .. '] ' .. tostring(msg) .. '\n') end

@@ -52,6 +52,9 @@ function M.install(ctx, blueprint)
         if not job and inside() then
             candidate, outer = q, nil
         end
+        -- UE4SS 3.0.1 only pops boolean notification results. A leftover nil shifts later
+        -- hook results, so FilterQuestType can receive a compendium's false instead of a tag.
+        return false -- keep listening for the next quest
     end)
 
     RegisterHook(blueprint .. 'DetermineOuter', function(_, _, softClass, tags)
