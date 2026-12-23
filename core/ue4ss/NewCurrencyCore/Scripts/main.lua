@@ -21,7 +21,7 @@ local Compendium = require('compendium')
 local H = require('UEHelpers')
 local Foreign = require('foreign') -- Currency Framework's currencies, hosted here when both run (foreign.lua)
 
-local VERSION = '1.3.8'
+local VERSION = '1.3.10'
 local MOD = 'NewCurrencyCore'
 
 local function log(msg) print('[' .. MOD .. '] ' .. tostring(msg) .. '\n') end
@@ -1339,19 +1339,20 @@ end
 -- the bill picture of a denomination: ours from the pack, the game's from its bill material
 local function billTexture(code, ours, v, world)
     if ours and not ours.foreign then return texture(ours, ours.code .. '_' .. v .. '.png', world) end
-    local key = code .. v
+    -- A series has a display label such as 'DKK 1997' and a different gameplay tag ('DKK_1997').
+    local key = (ours and ours.tag or PREFIX .. code) .. '.' .. v
     local t = menuTex[key]
     if t == nil then
         t = false
-        local row = Vanilla.bill['Object.Property.Denomination.' .. code .. '.' .. v]
+        local row = Vanilla.bill[key]
         -- a note Currency Framework reskins or adds shows its picture (the material that mod gives it)
-        local mi = row and not Foreign.byTag['Object.Property.Denomination.' .. code .. '.' .. v] and loadObject(row[1])
+        local mi = row and not Foreign.byTag[key] and loadObject(row[1])
         if not mi then -- a bill of another mod (New Banknotes: USD 5, EUR 5, 10, 200): the material the game gives it
             for _, rare in ipairs({false, true}) do -- (a collectible-only note of Currency Framework: only rare)
                 local ok, m = pcall(function()
                     local fv = StaticFindObject('/Game/Core/Objects/System/FL_Visual.Default__FL_Visual_C')
                     return fv['Get Desired Bill Material'](fv, rare, false, false, -- rare, fake, mark
-                        {TagName = FName('Object.Property.Denomination.' .. code .. '.' .. v)}, world)
+                        {TagName = FName(key)}, world)
                 end)
                 if not mi and ok and valid(m) and not m:GetFName():ToString():find('Invalid', 1, true) then mi = m end
             end
@@ -2661,6 +2662,27 @@ function TABLE.read(world)
     for at = 0, n - 1 do if not seen[at] then error('index ' .. at .. ' of ' .. n .. ' missing') end end
     return byTag, n
 end
+function TABLE.menuValues(byTag)
+    for _, v in ipairs(VANILLA_XXL) do
+        local values, seen = {}, {}
+        for tag in pairs(byTag) do
+            local num = tag:match('^' .. PREFIX:gsub('%.', '%%.') .. v.code .. '%.(%d+)$')
+            if num and not seen[tonumber(num)] then seen[tonumber(num)] = true; values[#values + 1] = tonumber(num) end
+        end
+        -- notes Currency Framework adds to a game currency: its rows come after this read, and its counter cycles
+        -- them with the game's (Foreign.native), so the menu shows them too
+        for _, n in ipairs(Foreign.native[v.code] or {}) do
+            if not seen[n] then seen[n] = true; values[#values + 1] = n end
+        end
+        table.sort(values, function(a, b) return a > b end)
+        values[#values + 1] = 0
+        if #values > 1 and table.concat(values, ',') ~= table.concat(v.values, ',') then
+            v.values = values
+            log('XXL menu: ' .. v.code .. " denominations from the game's table: " .. table.concat(values, ', ', 1, #values - 1) .. ', all')
+        end
+    end
+end
+
 -- Our denominations at their rows of the table read at start, and what the hook of GetDenominations changes in it on
 -- every call (installCore): it adds the rows of ours the table lacks (in DENOMS order), then takes out the rows whose
 -- tags are not registered (TABLE.dead). Rows added go after the table's, and rows taken out leave no gaps (in this
@@ -2730,24 +2752,7 @@ function TABLE.place(world)
     end
     table.sort(others)
     TABLE.others = others
-    for _, v in ipairs(VANILLA_XXL) do
-        local values, seen = {}, {}
-        for tag in pairs(byTag) do
-            local num = tag:match('^' .. PREFIX:gsub('%.', '%%.') .. v.code .. '%.(%d+)$')
-            if num and not seen[tonumber(num)] then seen[tonumber(num)] = true; values[#values + 1] = tonumber(num) end
-        end
-        -- notes Currency Framework adds to a game currency: its rows come after this read, and its counter cycles
-        -- them with the game's (Foreign.native), so the menu shows them too
-        for _, n in ipairs(Foreign.native[v.code] or {}) do
-            if not seen[n] then seen[n] = true; values[#values + 1] = n end
-        end
-        table.sort(values, function(a, b) return a > b end)
-        values[#values + 1] = 0
-        if #values > 1 and table.concat(values, ',') ~= table.concat(v.values, ',') then
-            v.values = values
-            log('XXL menu: ' .. v.code .. " denominations from the game's table: " .. table.concat(values, ', ', 1, #values - 1) .. ', all')
-        end
-    end
+    TABLE.menuValues(byTag)
     if #dead > 0 then
         log('DENOMINATIONS the game\'s table has rows whose tags are not registered (' .. table.concat(dead, ', ')
             :gsub(PREFIX:gsub('%.', '%%.'), '') .. '): taken out on every call')
@@ -3213,7 +3218,20 @@ LoopInGameThreadWithDelay(TICK, function()
             installXXL(); installSignIcons()
             if core.xxlMenu ~= false then installXXLMenu() end
         end
-        Foreign.installSameTag()
+        if Foreign.finishProjects then
+            every(500, 'cf-projects', function()
+                if not Foreign.finishProjects then return end
+                local template = NIAG.foreignState.BP_MoneyPile_C
+                if not (template and template.name and template.name:match('^NS_CF_'))
+                        and not findCached('BP_TheMainGameMode_C') then return end
+                Foreign.finishProjects()
+                if TABLE.byTag then TABLE.menuValues(TABLE.byTag) end
+                Foreign.installSameTag()
+                if core.counterXXL ~= false and #Foreign.external > 0 then xxl.wantRehook() end
+            end)
+        else
+            Foreign.installSameTag()
+        end
         -- what this core does for Currency Framework's currencies too; that mod leaves these to it
         local hosted = {}
         if Foreign.interop then

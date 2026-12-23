@@ -606,17 +606,63 @@ static class PerformanceBlueprints
         Console.WriteLine($"{label}: WetFX visible only while active");
     }
 
+    // The widget's Tick stub calls its ubergraph at 2180. Keep the two persistent frame assignments
+    // and the unmodified graph, including direct refreshes from Construct and inventory events.
+    static void PaceInventoryHints(UAsset asset)
+    {
+        var tick = Function(asset, "Tick");
+        var code = tick.ScriptBytecode;
+        const string graphName = "ExecuteUbergraph_W_InventoryHint";
+        var graph = Function(asset, graphName);
+        if (code.Length != 5 || tick.ScriptBytecodeSize != 54 ||
+            code[0] is not EX_LetValueOnPersistentFrame || code[1] is not EX_LetValueOnPersistentFrame ||
+            code[2] is not EX_LocalFinalFunction entry || ObjectName(asset, entry.StackNode) != graphName ||
+            entry.Parameters is not [EX_IntConst { Value: 2180 }] ||
+            code[3] is not EX_Return || code[4] is not EX_EndOfScript ||
+            !Tree(asset, graph.ScriptBytecode).Any(t => t.Offset == 2180 &&
+                t.Operation is EX_LocalVirtualFunction call && call.VirtualFunctionName.ToString() == "UpdatePrompts"))
+            throw new InvalidOperationException("Unexpected inventory hint Tick");
+
+        int engine = asset.Imports.FindIndex(e => e.ObjectName.ToString() == "/Script/Engine");
+        if (engine < 0) throw new InvalidOperationException("Engine import missing");
+        FPackageIndex Native(string name, FPackageIndex parent, string kind)
+        {
+            int i = asset.Imports.FindIndex(e => e.ObjectName.ToString() == name && e.OuterIndex.Index == parent.Index);
+            if (i >= 0) return new FPackageIndex(-1 - i);
+            asset.Imports.Add(new Import("/Script/CoreUObject", kind, parent, name, false, asset));
+            return new FPackageIndex(-asset.Imports.Count);
+        }
+        var kismet = Native("KismetSystemLibrary", new FPackageIndex(-1 - engine), "Class");
+        var gameplay = Native("GameplayStatics", new FPackageIndex(-1 - engine), "Class");
+        var stock = new EX_JumpIfNot {BooleanExpression = new EX_CallMath {
+            StackNode = Native("K2_IsTimerActive", kismet, "Function"),
+            Parameters = [new EX_Self(), new EX_StringConst {Value = "UpdatePrompts"}]}};
+        // World timers stop during pause. Continue ticking the menu UI in that case.
+        var skip = new EX_JumpIfNot {BooleanExpression = new EX_CallMath {
+            StackNode = Native("IsGamePaused", gameplay, "Function"), Parameters = [new EX_Self()]}};
+        stock.CodeOffset = Size(asset, code[0]) + Size(asset, code[1]) + Size(asset, stock) + Size(asset, skip);
+        skip.CodeOffset = stock.CodeOffset + Size(asset, entry);
+        // Loaded with this script, after Return. Lua checks this name before starting any timers.
+        var marker = new EX_NameConst {Value = FName.FromString(asset, "CCSPerfInventoryTickV1")};
+        tick.ScriptBytecode = [code[0], code[1], stock, skip, entry, code[3], marker, code[4]];
+    }
+
     public static void Run(string mode, string input, string mappings, string output)
     {
+        static string Hash(string path) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
+        if (mode == "perf-inventory-hints" &&
+            (Hash(input) != "5E672A8B1CDDB5171B4228D6FE345076375CC6F91B75228DF2333CFA360F0805" ||
+             Hash(Path.ChangeExtension(input, ".uexp")) != "D0FAD8635CB30F95DE46D1D1124F797942C484A39B66A743E00F7559E99A0AAB"))
+            throw new InvalidOperationException("Unverified stock inventory hint widget");
         if (mode == "perf-coin-roll")
         {
-            static string Hash(string path) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
             if (Hash(input) != "4459F0A17DF9269DF16150E6D5BF60886C9F8B26CA7137172EF496978B3F2D48" ||
                 Hash(Path.ChangeExtension(input, ".uexp")) != "82FB4A0BE77D17512FDD4234F1DB778B322B4EB2C7F3126D2D165D02C1C6D83C")
                 throw new InvalidOperationException("The stock coin roll asset differs from the verified scale implementation");
         }
         var asset = new UAsset(input, EngineVersion.VER_UE5_4, Mappings.Load(mappings));
         if (mode == "perf-pack") PackMaterials(asset);
+        else if (mode == "perf-inventory-hints") PaceInventoryHints(asset);
         else if (mode == "perf-pack-init") SkipRepeatedPackAppearance(asset);
         else if (mode == "perf-coin-roll") ReuseCoinRollScale(asset);
         else if (mode == "parallel-coin-roll") UsePreparedCoinComposition(asset);
@@ -673,6 +719,19 @@ static class PerformanceBlueprints
             throw new IOException("Choose a fresh Blueprint output path");
         asset.Write(output);
         var verify = new UAsset(output, EngineVersion.VER_UE5_4, Mappings.Load(mappings));
+        if (mode == "perf-inventory-hints")
+        {
+            var tick = Function(verify, "Tick");
+            var code = tick.ScriptBytecode;
+            if (code.Length != 8 || code[2] is not EX_JumpIfNot stock || code[3] is not EX_JumpIfNot skip ||
+                code[6] is not EX_NameConst tag || tag.Value.ToString() != "CCSPerfInventoryTickV1" ||
+                stock.CodeOffset != code.Take(4).Sum(op => Size(verify, op)) ||
+                skip.CodeOffset != code.Take(5).Sum(op => Size(verify, op)) ||
+                tick.ScriptBytecodeSize != code.Sum(op => Size(verify, op)))
+                throw new InvalidOperationException("Inventory hint branch verification failed");
+            Console.WriteLine($"Inventory hint Tick verified, {tick.ScriptBytecodeSize} bytes");
+            return;
+        }
         var function = Function(verify, mode == "perf-pack-batch" ? "UpdateMaterials" : mode == "perf-pack-wet" ? "Deinitialize" : mode is "perf-stack-wet" or "rewrite" ? "ExecuteUbergraph_BP_MoneyStack" :
             mode is "perf-coin-roll" or "parallel-coin-roll" ? "UpdateVisuals" : mode == "perf-pack-init" ? "Initialize" :
             mode == "perf-pack" ? "Get Desired Pack Material" : "GenerateStartingMoney");

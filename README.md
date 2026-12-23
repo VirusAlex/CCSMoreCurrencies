@@ -1,7 +1,7 @@
 # More Currencies for Cash Cleaner Simulator
 
 [![Nexus Mods](https://img.shields.io/badge/Nexus%20Mods-More%20Currencies%20and%20Performance-d98f40?logo=nexusmods&logoColor=white)](https://www.nexusmods.com/cashcleanersimulator/mods/201)
-[![Version](https://img.shields.io/badge/version-1.3.8-2f80ed)](https://www.nexusmods.com/cashcleanersimulator/mods/201?tab=files)
+[![Version](https://img.shields.io/badge/version-1.3.10-2f80ed)](https://www.nexusmods.com/cashcleanersimulator/mods/201?tab=files)
 [![Game](https://img.shields.io/badge/game-Cash%20Cleaner%20Simulator-1b2838?logo=steam&logoColor=white)](https://store.steampowered.com/app/2488370/)
 [![UE4SS](https://img.shields.io/badge/requires-UE4SS-555555)](https://www.nexusmods.com/cashcleanersimulator/mods/25)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-3da639)](LICENSE)
@@ -54,7 +54,7 @@ Each pack: textures, story chain, endless orders, banknote compendium. Banknotes
 
 ## Compatibility
 
-- Currency Framework 1.13.1-2.0.3 (Project Packs included): series tags coexist, an identical tag keeps the core's currency.
+- Currency Framework 1.13.1-2.0.4 (including Studio 2.0.4 Beta with Core 0.14.3 and Project Packs): series tags coexist, an identical tag keeps the core's currency.
 - New Banknotes, AlternateStart, Tier 3 Counter Expansion.
 
 ## Configuration

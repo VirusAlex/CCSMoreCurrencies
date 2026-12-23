@@ -12,6 +12,10 @@
    "CashCleanerSimulator/Content/Core/Quests/Generation/BP_QuestGenerator.uasset": "ed2289fce53823ee80e47567c930a3da1de96b723f9f36878663523b912db77b",
    "CashCleanerSimulator/Content/Core/Quests/Generation/BP_QuestGenerator.uexp": "c74178d7573747c53d86bc6406e1b38b84b9818b736df131e010aaaab9e86a5a"
   },
+  "NewCurrencyCore_PerfInventoryHint_P": {
+   "CashCleanerSimulator/Content/Core/UI/HUD/Inventory/W_InventoryHint.uasset": "5e672a8b1cddb5171b4228d6fe345076375cc6f91b75228df2333cfa360f0805",
+   "CashCleanerSimulator/Content/Core/UI/HUD/Inventory/W_InventoryHint.uexp": "d0fad8635cb30f95de46d1d1124f797942c484a39b66a743e00f7559e99a0aab"
+  },
   "NewCurrencyCore_PerfCoinRoll_P": {
    "CashCleanerSimulator/Content/Core/Objects/BP_MoneyCoinRoll.uasset": "4459f0a17df9269df16150e6d5bf60886c9f8b26ca7137172ef496978b3f2d48",
    "CashCleanerSimulator/Content/Core/Objects/BP_MoneyCoinRoll.uexp": "82fb4a0be77d17512fdd4234f1db778b322b4eb2c7f3126d2d165d02c1c6d83c"

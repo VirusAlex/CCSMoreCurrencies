@@ -60,19 +60,29 @@ local function exactAt(usd, rate, total)
     return x >= total and x - total < 0.005
 end
 
--- the float rate nearest to rate at which usd comes out as a whole number of units (at most limit, within a fifth of
--- the amount); nil when it already does or there is none
+-- At large amounts the game can only represent every 64th or 128th integer. Skip unreachable totals instead of
+-- exhausting the search on them. At the small end, allow the nearest whole pack even outside the usual 20% band.
 local function wholeRate(usd, rate, unit, limit)
     local exact = usd * rate
     local base = math.floor(exact / unit + 0.5)
-    if unit <= 1 or exactAt(usd, f32(rate), base * unit) then return nil end
-    for d = 0, 2000 do
-        for _, k in ipairs({base - d, base + d}) do
-            local total = k * unit
-            if k >= 1 and total <= limit and math.abs(total - exact) <= exact / 5 then
-                local r = f32(total / usd)
-                if exactAt(usd, r, total) then return r, total end
-            end
+    if base >= 1 and base * unit <= limit and exactAt(usd, f32(rate), base * unit) then return nil end
+    local spacing = 1
+    while exact * 0.8 >= 16777216 * spacing do spacing = spacing * 2 end
+    local step = unit // gcd(unit, spacing) * spacing
+    local below = math.floor(exact / step)
+    local above = below + 1
+    local radius = math.max(exact / 5, step)
+    for _ = 1, 4002 do
+        local total
+        if below > 0 and exact - below * step <= above * step - exact then
+            total, below = below * step, below - 1
+        else
+            total, above = above * step, above + 1
+        end
+        if math.abs(total - exact) > radius then break end
+        if total <= limit then
+            local r = f32(total / usd)
+            if exactAt(usd, r, total) then return r, total end
         end
     end
 end
@@ -90,8 +100,8 @@ local function restore()
     if state.lowered then pcall(setRate, state.pack, state.pack.rate) end
     for _, item in ipairs(state.rules) do item.object[item.field] = FName(item.value) end
     local gen = state.generator
-    if gen:IsValid() then
-        gen.RareMoneyChance, gen.CurrencyMixProbability = state.rare, state.mix
+    if state.picked and gen:IsValid() then
+        gen.RareMoneyChance = state.rare
         gen.CoinsFillerRange.Min, gen.CoinsFillerRange.Max = state.minCoins, state.maxCoins
     end
 end
@@ -119,14 +129,10 @@ local function prepare(gen, pack, started)
     end
     assert(#replacements > 0, 'the money sorting activity has no currency rules')
     for _, item in ipairs(replacements) do assert(item.replacement, 'missing currency rule') end
-    active = {generator = gen, pack = pack, rules = replacements, started = started, rare = gen.RareMoneyChance,
-        mix = gen.CurrencyMixProbability, minCoins = gen.CoinsFillerRange.Min, maxCoins = gen.CoinsFillerRange.Max}
+    -- A candidate can be rejected without ever generating money. Leave shared generator settings alone until
+    -- PickMoneyCurrency commits to our order. CF story shipments use the same generator between candidates.
+    active = {generator = gen, pack = pack, rules = replacements, started = started}
     for _, item in ipairs(replacements) do item.object[item.field] = item.replacement end
-    -- The generator's mix of another currency stays (its chance is the game's, or quest_ops'): those bills come as
-    -- extra money, as in the game's own orders (2026-11-24; before, the mix was off and its bills were cut out).
-    -- Rare bills and the loose coin filler stay off: the packs have neither.
-    gen.RareMoneyChance = 0
-    gen.CoinsFillerRange.Min, gen.CoinsFillerRange.Max = 0, 0
 end
 
 local function installHooks(ctx)
@@ -203,6 +209,13 @@ local function installHooks(ctx)
         local state = active
         if not (state and gen:get():GetAddress() == state.generator:GetAddress()) then return end
         local pack = state.pack
+        if not state.picked then
+            local g = state.generator
+            state.rare, state.minCoins, state.maxCoins = g.RareMoneyChance, g.CoinsFillerRange.Min, g.CoinsFillerRange.Max
+            state.picked = true
+            g.RareMoneyChance = 0
+            g.CoinsFillerRange.Min, g.CoinsFillerRange.Max = 0, 0
+        end
         local okV, usd = pcall(function() return moneyValue:get() end)
         local share = noteShare(pack, rules)
         if share ~= 1 and not pack.noteLogged then
@@ -248,12 +261,12 @@ local function installHooks(ctx)
 
     RegisterHook(blueprint .. 'DetermineOuter', function(gen)
         local state = active
-        if state and gen:get():GetAddress() == state.generator:GetAddress() then state.layoutStarted = os.clock() end
+        if state and state.picked and gen:get():GetAddress() == state.generator:GetAddress() then state.layoutStarted = os.clock() end
     end)
 
     RegisterHook(blueprint .. 'DetermineDenominationCounts', function(gen, currency, amount, rules, output)
         local state = active
-        if not state or gen:get():GetAddress() ~= state.generator:GetAddress() then return end
+        if not state or not state.picked or gen:get():GetAddress() ~= state.generator:GetAddress() then return end
         local pack = state.pack
         if currency:get().TagName:ToString() ~= pack.tag then return end
         local counts = output:get()
@@ -283,21 +296,19 @@ local function installHooks(ctx)
 
     RegisterHook(blueprint .. 'GenerateStartingMoney', function(gen, currency, moneyValue)
         local state = active
-        if not state or gen:get():GetAddress() ~= state.generator:GetAddress() then return end
-        local code = currency:get().TagName:ToString()
-        restore()
+        if not state or not state.picked or gen:get():GetAddress() ~= state.generator:GetAddress() then return end
+        -- A direct story call bypasses PickMoneyCurrency. Never restore our settings inside another mod's
+        -- generator snapshot: it would put our temporary values back after returning.
         local pack = state.pack
-        if code == pack.tag then
-            local done = os.clock()
-            local ok, value = pcall(function() return moneyValue:get().Value end)
-            pack.log(('ORDER timing %s value=%s plannedBills=%s total=%.1fms layout=%s afterCounts=%s'):format(
-                pack.code:upper(), tostring(ok and value or '?'), tostring(state.plannedBills or '?'),
-                (done - state.started) * 1000,
-                state.layoutStarted and ('%.1fms'):format((done - state.layoutStarted) * 1000) or '?',
-                state.layoutCounted and ('%.1fms'):format((done - state.layoutCounted) * 1000) or '?'))
-        else
-            pack.log('ERROR order generator selected ' .. code .. ' for ' .. pack.tag)
-        end
+        if currency:get().TagName:ToString() ~= pack.tag then return end
+        restore()
+        local done = os.clock()
+        local ok, value = pcall(function() return moneyValue:get().Value end)
+        pack.log(('ORDER timing %s value=%s plannedBills=%s total=%.1fms layout=%s afterCounts=%s'):format(
+            pack.code:upper(), tostring(ok and value or '?'), tostring(state.plannedBills or '?'),
+            (done - state.started) * 1000,
+            state.layoutStarted and ('%.1fms'):format((done - state.layoutStarted) * 1000) or '?',
+            state.layoutCounted and ('%.1fms'):format((done - state.layoutCounted) * 1000) or '?'))
     end)
     -- A rejected candidate may return before the money function runs.
     ctx.every(50, 'direct-order-cleanup', restore)

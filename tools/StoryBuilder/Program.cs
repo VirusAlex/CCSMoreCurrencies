@@ -47,7 +47,7 @@ if (mode == "materials")
     return;
 }
 
-if (mode is "perf-pack" or "perf-orders" or "perf-pack-init" or "perf-coin-roll" or "parallel-coin-roll" or "perf-pack-batch" or "perf-pack-wet" or "perf-stack-wet" or "rewrite" or "bytecode-size" or "dump-code")
+if (mode is "perf-pack" or "perf-orders" or "perf-pack-init" or "perf-coin-roll" or "parallel-coin-roll" or "perf-pack-batch" or "perf-pack-wet" or "perf-stack-wet" or "perf-inventory-hints" or "rewrite" or "bytecode-size" or "dump-code")
 {
     PerformanceBlueprints.Run(mode, args[1], args[2], args[3]);
     return;

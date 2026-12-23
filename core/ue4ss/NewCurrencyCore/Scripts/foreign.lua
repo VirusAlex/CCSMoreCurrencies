@@ -105,8 +105,21 @@ end
 
 -- Currency Framework 2.0 and later: a Core and Project Packs, each in Projects/<project ID>, its project.lua naming its
 -- currency folders (in Projects/<ID>/CurrencyPacks). That mod loads them in this order (CFProjects.lua select):
--- project-config.lua priority first, then by project name, then by ID; a project its last start did not load
--- (project-status.tsv) is left out. Returns {id, dir} per currency; nil and why when there is no Projects folder.
+-- project-config.lua priority first, then by project name, then by ID. Discover folders once. CF writes
+-- project-status.tsv after registration, so the file at mod load can belong to a different set of projects.
+local function projectStatus(root)
+    local status = {}
+    local f = io.open(root .. '/project-status.tsv', 'r')
+    if f then
+        for line in f:lines() do
+            local id, s = line:match('^([^\t]+)\t([^\t\r]+)')
+            if id then status[id] = s end
+        end
+        f:close()
+    end
+    return status
+end
+
 local function projectPacks(root)
     local okT, tree = pcall(IterateGameDirectories)
     if not okT or type(tree) ~= 'table' then return nil, 'the game folders cannot be listed' end
@@ -131,19 +144,9 @@ local function projectPacks(root)
     if type(config) == 'table' and type(config.priority) == 'table' then
         for i, id in ipairs(config.priority) do priority[id] = i end
     end
-    local status = {}
-    local f = io.open(root .. '/project-status.tsv', 'r')
-    if f then
-        for line in f:lines() do
-            local id, s = line:match('^([^\t]+)\t([^\t\r]+)')
-            if id then status[id] = s end
-        end
-        f:close()
-    end
     local projects = {}
     for id, node in pairs(dir) do
-        if type(id) == 'string' and #id <= 64 and id:match('^[a-z0-9][a-z0-9_%-]*$') and type(node) == 'table'
-                and (status[id] == nil or status[id] == 'Loaded') then
+        if type(id) == 'string' and #id <= 64 and id:match('^[a-z0-9][a-z0-9_%-]*$') and type(node) == 'table' then
             local path = root .. '/Projects/' .. id
             local p = data(path .. '/project.lua')
             if type(p) == 'table' and p.id == id and type(p.currencies) == 'table' then
@@ -160,35 +163,13 @@ local function projectPacks(root)
     local list = {}
     for _, pr in ipairs(projects) do
         for _, cur in ipairs(pr.p.currencies) do
-            if type(cur) == 'string' then list[#list + 1] = {id = cur, dir = pr.path .. '/CurrencyPacks/' .. cur} end
+            if type(cur) == 'string' then list[#list + 1] = {project = pr.id, id = cur, dir = pr.path .. '/CurrencyPacks/' .. cur} end
         end
     end
     return list
 end
 
--- Reads Currency Framework's packs. mods: the ue4ss Mods folder; ours: [code] = currency tag for the active packs of
--- this core; registered(tag): is that tag registered.
-function F.load(mods, ours, registered)
-    local root = mods .. '/CurrencyFramework'
-    if not fileExists(root .. '/Scripts/main.lua') then return end
-    F.interop = exists('CurrencyFrameworkInterop1')
-    if not F.interop then
-        F.legacy = enabled(mods, 'CurrencyFramework')
-        if not F.legacy then return end
-    end
-    -- its packs: CurrencyPacks/packs.lua before 2.0, Project Packs since
-    local list = {}
-    local ids, err = data(root .. '/CurrencyPacks/packs.lua')
-    if type(ids) == 'table' then
-        for _, id in ipairs(ids) do list[#list + 1] = {id = id, dir = root .. '/CurrencyPacks/' .. tostring(id)} end
-    else
-        local projects, perr = projectPacks(root)
-        if not projects then
-            log('WARNING INTEROP Currency Framework packs not read: ' .. tostring(err) .. '; Project Packs: ' .. tostring(perr))
-            return
-        end
-        list = projects
-    end
+local function readPacks(list, ours, registered)
     for _, e in ipairs(list) do
         local id, dir = e.id, e.dir
         local p, perr = type(id) == 'string' and id:match('^[%w_%-]+$') and data(dir .. '/currency.lua')
@@ -258,6 +239,48 @@ function F.load(mods, ours, registered)
     log('INTEROP Currency Framework runs with the handshake: '
         .. (#codes > 0 and ('its currencies ' .. table.concat(codes, ', ')) or 'none of its own currencies')
         .. (natives > 0 and (', ' .. natives .. ' notes of the game\'s currencies') or '') .. ' hosted here')
+end
+
+-- Reads Currency Framework's packs. mods: the ue4ss Mods folder; ours: [code] = currency tag for the active packs of
+-- this core; registered(tag): is that tag registered.
+function F.load(mods, ours, registered)
+    local root = mods .. '/CurrencyFramework'
+    if not fileExists(root .. '/Scripts/main.lua') then return end
+    F.interop = exists('CurrencyFrameworkInterop1')
+    if not F.interop then
+        F.legacy = enabled(mods, 'CurrencyFramework')
+        if not F.legacy then return end
+    end
+    -- its packs: CurrencyPacks/packs.lua before 2.0, Project Packs since
+    local list = {}
+    local ids, err = data(root .. '/CurrencyPacks/packs.lua')
+    if type(ids) == 'table' then
+        for _, id in ipairs(ids) do list[#list + 1] = {id = id, dir = root .. '/CurrencyPacks/' .. tostring(id)} end
+    else
+        local projects, perr = projectPacks(root)
+        if not projects then
+            log('WARNING INTEROP Currency Framework packs not read: ' .. tostring(err) .. '; Project Packs: ' .. tostring(perr))
+            return
+        end
+        local function selected()
+            local status, chosen = projectStatus(root), {}
+            for _, e in ipairs(projects) do
+                if status[e.project] == 'Loaded' then chosen[#chosen + 1] = e end
+            end
+            return chosen
+        end
+        if F.legacy then
+            -- The released CF runs after us. Consume the current result once, after its pile setup or on
+            -- entering the playable world (also covers zero accepted projects and builds without pile FX).
+            F.finishProjects = function()
+                readPacks(selected(), ours, registered)
+                F.finishProjects = nil
+            end
+            return
+        end
+        list = selected()
+    end
+    readPacks(list, ours, registered)
 end
 
 -- The material Currency Framework gives a note of its own (its hooks on FL_Visual answer for its tags): for the heap

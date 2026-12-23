@@ -1,10 +1,11 @@
 """After a Steam update of Cash Cleaner Simulator: bring NewCurrency's paks that hold changed copies of the game's own
 assets up to the new build.
 
-Seven paks replace game assets with patched copies of the build they were made from. After an update they keep
+Eight paks replace game assets with patched copies of the build they were made from. After an update they keep
 replacing the game's new versions, which can lose the developers' changes or break the game:
   NewCurrencyCore_PerfPackInit_P  BP_MoneyPack, BP_MoneyStack          (performance patches)
   NewCurrencyCore_PerfOrders_P    BP_QuestGenerator                    (performance patch)
+  NewCurrencyCore_PerfInventoryHint_P  W_InventoryHint                 (inventory prompt timing)
   NewCurrencyCore_PerfCoinRoll_P  BP_MoneyCoinRoll                     (performance patches)
   NewCurrencyCore_Denoms_P        FL_InteractiveObject                 (the packs' denominations; Lua fallback)
   NewCurrencyCore_Materials_P     FL_Visual (+ our materials made from EUR 50 ones; Lua fallback)
@@ -81,6 +82,7 @@ C = 'CashCleanerSimulator/Content/'
 PARTS = {
     'NewCurrencyCore_PerfPackInit_P': [C + 'Core/Objects/BP_MoneyPack', C + 'Core/Objects/BP_MoneyStack'],
     'NewCurrencyCore_PerfOrders_P': [C + 'Core/Quests/Generation/BP_QuestGenerator'],
+    'NewCurrencyCore_PerfInventoryHint_P': [C + 'Core/UI/HUD/Inventory/W_InventoryHint'],
     'NewCurrencyCore_PerfCoinRoll_P': [C + 'Core/Objects/BP_MoneyCoinRoll'],
     'NewCurrencyCore_Denoms_P': [C + 'Core/Objects/System/FL_InteractiveObject'],
     'NewCurrencyCore_Materials_P': [C + 'Art/Money/Euro/T_moneyEURO50', C + 'Art/Money/MI_MoneyBill_EUR50',
@@ -199,6 +201,10 @@ def build(name, stock, out, work, shaders):
         rel = PARTS[name][0] + '.uasset'
         run([SB, 'perf-orders', stock + '/' + rel, USMAP, work + '/orders/' + rel])
         pack_zen(work + '/orders', name, out)
+    elif name == 'NewCurrencyCore_PerfInventoryHint_P':
+        rel = PARTS[name][0] + '.uasset'
+        run([SB, 'perf-inventory-hints', stock + '/' + rel, USMAP, work + '/hints/' + rel])
+        pack_zen(work + '/hints', name, out)
     elif name == 'NewCurrencyCore_PerfCoinRoll_P':
         rel = PARTS[name][0] + '.uasset'
         run([SB, 'perf-coin-roll', stock + '/' + rel, USMAP, work + '/roll-scale/' + rel])

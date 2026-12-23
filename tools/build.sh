@@ -75,6 +75,10 @@ fi
 if [ -f "$P/build/zen/NewCurrencyCore_PerfOrders_P.utoc" ] && enabled NewCurrencyCore_PerfOrders_P; then
     for ext in pak ucas utoc; do cp "$P/build/zen/NewCurrencyCore_PerfOrders_P.$ext" "$C/$PAKS/"; done
 fi
+# Prebuilt against the matching inventory widget by StoryBuilder perf-inventory-hints.
+if [ -f "$P/build/zen/NewCurrencyCore_PerfInventoryHint_P.utoc" ] && enabled NewCurrencyCore_PerfInventoryHint_P; then
+    for ext in pak ucas utoc; do cp "$P/build/zen/NewCurrencyCore_PerfInventoryHint_P.$ext" "$C/$PAKS/"; done
+fi
 # Prebuilt against the matching money pack Blueprint by perf-pack-init then perf-pack-batch (legacy result kept in
 # build/perfpack/legacy-production-20261121), then perf-pack-wet: tools/build_perfpack.sh.
 if [ -f "$P/build/zen/NewCurrencyCore_PerfPackInit_P.utoc" ] && enabled NewCurrencyCore_PerfPackInit_P; then
