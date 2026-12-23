@@ -2,10 +2,13 @@
 -- layer the way the game opens it (LucidUISubsystem.PushWidgetToStackCast), so CommonUI gives it mouse, keyboard and
 -- gamepad input as to the inventory: the stick points at an item (the wheel's own HandleStickInput), a click or the
 -- gamepad's confirm button presses it, B / Esc / the inventory button close the wheel. When the wheel is activated it
--- builds its items from what the player holds; for our menu they are replaced at once (hook on BP_OnActivated) by
+-- builds its items from what the player holds; for our menu they are replaced at once (after BP_OnActivated) by
 -- items made with its own CreateItem and CreateArrow, laid out on a full circle and given to it as its Items and
 -- Arrows, so its hover, stick and arrow logic works on them. A press is seen in its OnItemClicked, the end in
 -- BP_OnDeactivated.
+-- The hooks only note what happened, the work is done by R.open and R.tick (the mod's loop). UE4SS 4.0 holds its Lua
+-- lock during a hook and takes the same lock for every object the loading thread makes: an item that needed an asset
+-- loaded inside a hook froze the game for good (2026-12-23).
 -- Use: local R = require('radial'); R.setup{log = fn, retain = fn, loadClass = fn} (once, at install)
 --      R.open{world = w, pc = pc, title = 'Currency', titleIcon = tex, items = {{label = 'USD', icon = tex, uv = nil}, ...},
 --             current = 1, speed = 1.5 (of the appearance animation, 1 as the game), onPick = fn(i), onCancel = fn()}
@@ -23,7 +26,7 @@ local function unwrap(v) if type(v) == 'userdata' and v.get then local ok, r = p
 local function count(arr) local ok, n = pcall(function() return arr:GetArrayNum() end); return ok and n or 0 end
 local function same(a, b) return valid(a) and valid(b) and a:GetAddress() == b:GetAddress() end
 
-local menu -- {o, screen, items = {{item, arrow}}, built, picked, opened, cancel}
+local menu -- {o, screen, items = {{item, arrow}}, active, built, picked, opened, cancel, closed}
 
 function R.isOpen() return menu ~= nil end
 
@@ -145,9 +148,15 @@ end
 local function close()
     if menu and valid(menu.screen) then
         local ok = pcall(function() menu.screen:DeactivateWidget() end)
-        if ok then return end
+        if ok and not (menu and menu.closed) then return end -- its end comes later (R.tick)
     end
     finish()
+end
+
+local function buildOnce()
+    if menu.built or not menu.active then return end
+    local ok, err = pcall(build, menu.screen)
+    if not ok then log('WARNING radial menu not built: ' .. tostring(err)); menu.cancel = true end
 end
 
 R.close = close
@@ -159,11 +168,10 @@ function R.setup(t)
     RegisterHook(SCREEN .. ':BP_OnActivated', function(ctx)
         local screen = unwrap(ctx)
         if not menu or (menu.screen and not same(menu.screen, screen)) then return end -- the player's own wheel
-        local ok, err = pcall(build, screen)
-        if not ok then log('WARNING radial menu not built: ' .. tostring(err)); menu.cancel = true end
+        menu.screen, menu.active = screen, true
     end)
     RegisterHook(SCREEN .. ':BP_OnDeactivated', function(ctx)
-        if menu and same(menu.screen, unwrap(ctx)) then finish() end
+        if menu and same(menu.screen, unwrap(ctx)) then menu.closed = true end
     end)
     RegisterHook(SCREEN .. ':OnItemClicked', function(ctx, button)
         if not menu or not same(menu.screen, unwrap(ctx)) then return end
@@ -191,13 +199,15 @@ function R.open(o)
     end
     if deps.retain then deps.retain(screen) end
     menu.screen = menu.screen or screen
+    buildOnce()
     return true
 end
 
 function R.tick()
     local m = menu
     if not m then return end
-    if not valid(m.screen) then finish(); return end
+    if m.closed or not valid(m.screen) then finish(); return end
+    buildOnce()
     if m.cancel or os.clock() - m.opened > TIMEOUT then m.cancel = false; close() end
 end
 

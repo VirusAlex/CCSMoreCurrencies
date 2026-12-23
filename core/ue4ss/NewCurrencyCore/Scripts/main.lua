@@ -21,7 +21,7 @@ local Compendium = require('compendium')
 local H = require('UEHelpers')
 local Foreign = require('foreign') -- Currency Framework's currencies, hosted here when both run (foreign.lua)
 
-local VERSION = '1.3.11'
+local VERSION = '1.3.12'
 local MOD = 'NewCurrencyCore'
 
 local function log(msg) print('[' .. MOD .. '] ' .. tostring(msg) .. '\n') end
@@ -1098,7 +1098,7 @@ local function installXXL()
         local idx = arrayAt(counter.CurrencySettingsIndex, slot)
         local n = cycleLength()
         local ext = Foreign.external
-        if #ext > 0 then
+        if Foreign.alone then -- (also with only notes added to the game's currencies: it steps by its own count)
             xxl.cfIndices(counter, slot)
             n = cycleLength()
             -- that mod has stepped its own index already: the press before it is one step back in its cycle
@@ -1180,7 +1180,7 @@ local function installXXL()
             if key ~= world then -- another save: forget old counters
                 world, counters, pending, since = key, {}, {}, os.clock()
                 xxl.rehooked = false
-                if key and #Foreign.external > 0 then xxl.wantRehook() end
+                if key and Foreign.alone then xxl.wantRehook() end
             end
             if not key or os.clock() - since > 60 then return end
             local found = {}
@@ -1290,7 +1290,7 @@ end
 local function stepBackCurrency(counter, slot)
     local now = slotNow(counter, slot)
     local st = xxlState(counter, slot)
-    if now.ours or #Foreign.external > 0 then -- (with that mod alone our hook decides every position)
+    if now.ours or Foreign.alone then -- (with that mod alone our hook decides every position)
         st.pos = (now.pos - 1) % cycleLength()
     else
         unwrap(counter.CurrencySettingsIndex)[slot + 1] = (now.pos + 3) % 4
@@ -1300,6 +1300,7 @@ end
 local function stepBackDenomination(counter, slot)
     local now = slotNow(counter, slot)
     if now.ext then return end -- that mod steps its own: the menu sets it back (selectDenomination)
+    -- (it steps a game currency it adds notes to as well, whatever index is written here: set back the same way)
     if now.ours then now.st.denom = (now.denom - 1) % #now.values
     else unwrap(counter.DenominationSettingIndex)[slot + 1] = (now.denom - 1) % #now.values end
 end
@@ -1307,7 +1308,7 @@ end
 local function selectCurrency(counter, slot, pos)
     if slotNow(counter, slot).pos == pos then return end
     local st = xxlState(counter, slot)
-    if pos >= 4 or #Foreign.external > 0 then
+    if pos >= 4 or Foreign.alone then
         st.pos = (pos - 1) % cycleLength()
     else
         unwrap(counter.CurrencySettingsIndex)[slot + 1] = (pos + 3) % 4
@@ -1318,16 +1319,14 @@ end
 local function selectDenomination(counter, slot, q)
     local now = slotNow(counter, slot)
     if now.denom == q then return end
-    if now.ext then -- that mod keeps its step itself: pressed until it shows that one
-        for _ = 1, #now.values do
-            counter:HandleDenominationSetting(slot, false)
-            if slotNow(counter, slot).denom == q then return end
-        end
-        return
-    end
     if now.ours then now.st.denom = (q - 1) % #now.values
-    else unwrap(counter.DenominationSettingIndex)[slot + 1] = (q - 1) % #now.values end
-    counter:HandleDenominationSetting(slot, false)
+    elseif not now.ext then unwrap(counter.DenominationSettingIndex)[slot + 1] = (q - 1) % #now.values end
+    -- One press lands on it, unless Currency Framework keeps the step itself (its own currencies and the game's
+    -- currencies it adds notes to: USD 1, 2, EUR 500 of mod 207): then pressed until it shows that one.
+    for _ = 1, #now.values do
+        counter:HandleDenominationSetting(slot, false)
+        if slotNow(counter, slot).denom == q then return end
+    end
 end
 
 local menuTex = {}
@@ -1389,9 +1388,7 @@ local function openMenu(want)
     if not valid(counter) then return end
     local world = counter:GetWorld()
     local pc = H.GetPlayerController()
-    if want.restore and (want.kind ~= 'currency' or want.restore ~= 0) then
-        pcall(selectDenomination, counter, slot, want.restore) -- the press reset (or stepped) the denomination
-    end
+    pcall(selectDenomination, counter, slot, want.restore) -- when the press reset (or stepped) the denomination
     local now = slotNow(counter, slot)
     local code, sign, ours = currencyLook(now.pos, world)
     local items, map = {}, {}
@@ -1432,9 +1429,7 @@ local function installXXLMenu()
         local ok, err = pcall(function()
             local now = slotNow(counter, slot)
             if kind == 'currency' then stepBackCurrency(counter, slot) else stepBackDenomination(counter, slot) end
-            -- (a denomination press on a currency of Currency Framework alone: it steps itself, set back by the menu)
-            wanted = {counter = counter, slot = slot, kind = kind,
-                restore = (kind == 'currency' or now.ext) and now.denom or nil}
+            wanted = {counter = counter, slot = slot, kind = kind, restore = now.denom}
         end)
         if not ok then logOnce('xxl-menu-press', 'WARNING XXL menu: ' .. tostring(err)) end
     end
@@ -3227,7 +3222,7 @@ LoopInGameThreadWithDelay(TICK, function()
                 Foreign.finishProjects()
                 if TABLE.byTag then TABLE.menuValues(TABLE.byTag) end
                 Foreign.installSameTag()
-                if core.counterXXL ~= false and #Foreign.external > 0 then xxl.wantRehook() end
+                if core.counterXXL ~= false and Foreign.alone then xxl.wantRehook() end
             end)
         else
             Foreign.installSameTag()

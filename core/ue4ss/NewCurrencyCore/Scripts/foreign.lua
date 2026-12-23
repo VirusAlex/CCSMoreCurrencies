@@ -12,6 +12,7 @@
 local F = {
     interop = false, -- Currency Framework with the handshake runs
     legacy = false,  -- Currency Framework without it is installed and enabled
+    alone = false,   -- the same, with its packs read: its counter hooks keep steps of their own, ours set every place
     currencies = {}, -- its own currencies hosted here (foreign currency objects, after ours in the XXL cycle)
     external = {},   -- without the handshake: its own currencies in its order (its XXL index 4 + position - 1)
     xxl = {},        -- of those, the ones on our XXL cycle: all but one with the tag of ours (that one is ours)
@@ -221,6 +222,7 @@ local function readPacks(list, ours, registered)
         end
     end
     if F.legacy then
+        F.alone = true
         local codes, same = {}, {}
         for _, c in ipairs(F.external) do
             if c.sameTag then same[#same + 1] = c.label
